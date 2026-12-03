@@ -147,7 +147,7 @@ fn Section::GenSectHdrs(ctx, stuff)
 	put str_tab_base_ptr = stuff.Section::Stuff::STR_TAB_BASE_PTR;
 	put str_tab_end_ptr  = stuff.Section::Stuff::STR_TAB_END_PTR;
 
-	put str_tab_offset = str_tab_base_ptr - Tmpl::Config::LOAD_ADDR;
+	put str_tab_offset = str_tab_base_ptr - Config::LOAD_ADDR;
 	put str_tab_size   = str_tab_end_ptr  - str_tab_base_ptr;
 
 	IR::Push32(ctx, HT::Get(map, ".strtab")); // sh_name      = 0
@@ -165,7 +165,7 @@ fn Section::GenSectHdrs(ctx, stuff)
 	put sym_tab_base_ptr = stuff.Section::Stuff::SYM_TAB_BASE_PTR; 
 	put sym_tab_end_ptr  = stuff.Section::Stuff::SYM_TAB_END_PTR; 
 
-	put sym_tab_offset = sym_tab_base_ptr - Tmpl::Config::LOAD_ADDR;
+	put sym_tab_offset = sym_tab_base_ptr - Config::LOAD_ADDR;
 	put sym_tab_size   = sym_tab_end_ptr  - sym_tab_base_ptr;
 
 	IR::Push32(ctx, HT::Get(map, ".symtab")); // sh_name      = 0
@@ -183,13 +183,13 @@ fn Section::GenSectHdrs(ctx, stuff)
 	put progbits_base_ptr = stuff.Section::Stuff::PROGBIT_BASE_PTR;
 	put progbits_end_ptr  = stuff.Section::Stuff::PROGBIT_END_PTR;
 
-	put progbits_offset = progbits_base_ptr - Tmpl::Config::LOAD_ADDR;
+	put progbits_offset = progbits_base_ptr - Config::LOAD_ADDR;
 	put progbits_size   = progbits_end_ptr  - progbits_base_ptr;
 
 	IR::Push32(ctx, HT::Get(map, ".all")   ); // sh_name      = 0
 	IR::Push32(ctx, 1                      ); // sh_type      = SHT_PROGBITS
 	IR::Push64(ctx, 7                      ); // sh_flags     = WAX
-	IR::Push64(ctx, Tmpl::Config::LOAD_ADDR + Tmpl::Config::HEADER_SIZE
+	IR::Push64(ctx, Config::LOAD_ADDR + Tmpl::Consts::HEADER_SIZE
 	                                       ); // sh_addr      = LOAD_ADDR
 	IR::Push64(ctx, progbits_offset        ); // sh_offset
 	IR::Push64(ctx, progbits_size          ); // sh_size
@@ -205,12 +205,12 @@ fn Section::PatchMainTable(ctx, stuff)
 	// patch main elf table to make 
 	// section header accessible.
 	put sect_hdr_base_ptr    = stuff.Section::Stuff::SECT_HDR_BASE_PTR;
-	put sect_hdr_base_offset = sect_hdr_base_ptr - Tmpl::Config::LOAD_ADDR;
+	put sect_hdr_base_offset = sect_hdr_base_ptr - Config::LOAD_ADDR;
 
-	IR::PatchDyn(ctx, 58 + Tmpl::Config::LOAD_ADDR, 64, 2); // e_shentsize = 0x40
-	IR::PatchDyn(ctx, 60 + Tmpl::Config::LOAD_ADDR, 4 , 2); // e_shnum     = 4
-	IR::Patch64 (ctx, 40 + Tmpl::Config::LOAD_ADDR, sect_hdr_base_offset);
-	IR::PatchDyn(ctx, 62 + Tmpl::Config::LOAD_ADDR, 1,  2); // e_shstrndx  = 1
+	IR::PatchDyn(ctx, 58 + Config::LOAD_ADDR, 64, 2); // e_shentsize = 0x40
+	IR::PatchDyn(ctx, 60 + Config::LOAD_ADDR, 4 , 2); // e_shnum     = 4
+	IR::Patch64 (ctx, 40 + Config::LOAD_ADDR, sect_hdr_base_offset);
+	IR::PatchDyn(ctx, 62 + Config::LOAD_ADDR, 1,  2); // e_shstrndx  = 1
 }
 
 
@@ -218,7 +218,7 @@ fn Section::Gen(ctx)
 {
 	put stuff = Chunk::New(Section::Stuff);
 	put stuff.Section::Stuff::PROGBIT_BASE_PTR = 
-		Tmpl::Config::HEADER_SIZE + Tmpl::Config::LOAD_ADDR;
+		Tmpl::Consts::HEADER_SIZE + Config::LOAD_ADDR;
 	put stuff.Section::Stuff::PROGBIT_END_PTR  = IR::Addr(ctx);
 	put stuff.Section::Stuff::STR_TAB_MAP = HT::Create();
 

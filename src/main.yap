@@ -9,7 +9,7 @@ use "src/lex.yap"
 use "src/ctx.yap"
 use "src/error.yap"
 use "src/ast/prog.yap"
-use "src/section.yap"
+//use "src/section.yap"
 
 
 seq Options
@@ -71,8 +71,8 @@ fn add_entry_point_symbol(ctx)
 	put entry_ref_node.IR::Node::NEXT   = root_node.IR::Node::NEXT;
 	put entry_ref_node.IR::Node::PREV   = root_node;
     put entry_ref_node.IR::Node::ADDR   =
-    	Tmpl::Config::HEADER_SIZE +
-    	Tmpl::Config::LOAD_ADDR   ;
+    	Tmpl::Consts::HEADER_SIZE +
+    	Config::LOAD_ADDR         ;
 
     put root_node.IR::Node::NEXT = entry_ref_node;
 }
@@ -91,7 +91,7 @@ fn main(argc, argv)
     IR::Asm(ctx);
 
     add_entry_point_symbol(ctx);
-    Section::Gen(ctx);
+    //Section::Gen(ctx);
 
     print("Compilation successful\n");
     Ctx::Output(ctx, opt.Options::OUTPUT);

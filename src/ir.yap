@@ -1,11 +1,7 @@
 
 
-// resources for further reading:
-// - register decoder: https://intel.github.io/SDM/definition/Read_GPR.html
-
-
 use "src/tmpl.yap"
-
+use "src/enc.yap"
 
 seq IR::Op
 {
@@ -131,83 +127,23 @@ fn IR::Void(ctx)
 	Dyn::Void(ctx.Ctx::Global::OUTPUT);
 }
 
-fn IR::Addr(ctx)
-{
-    put output = ctx.Ctx::Global::OUTPUT;
-    return Dyn::Size(output) + Tmpl::Config::LOAD_ADDR;
-}
-
-
-fn IR::Push8(ctx, value)
-{
-    put output = ctx.Ctx::Global::OUTPUT;
-    Dyn::Push(output, value & 255);
-}
-fn IR::PushREXW(ctx)
-{
-    IR::Push8(ctx, 72); // 0x48
-}
-fn IR::Push16(ctx, value)
-{
-    IR::Push8(ctx, value);
-    IR::Push8(ctx, value >> 8);
-}
-fn IR::Push32(ctx, value)
-{
-    IR::Push8(ctx, value);
-    IR::Push8(ctx, value >> 8);
-    IR::Push8(ctx, value >> 16);
-    IR::Push8(ctx, value >> 24);
-}
-fn IR::Push64(ctx, value)
-{
-    put i = 0;
-    lab loop;
-        IR::Push8(ctx, value);
-        put value = value >> 8;
-        put i = i + 1;
-    jump loop ~ i < 8;
-}
-
-fn IR::PatchDyn(ctx, addr, value, bytes)
-{
-    put vaddr = addr - Tmpl::Config::LOAD_ADDR;
-    put output = ctx.Ctx::Global::OUTPUT;
-
-    put i = 0;
-    lab loop;
-        put Dyn::Ptr(output).(vaddr + i) = value & 255;
-        put value = value >> 8;
-        put i = i + 1;
-    jump loop ~ i < bytes;
-}
-
-fn IR::Patch32(ctx, addr, value)
-{
-    IR::PatchDyn(ctx, addr, value, 4);
-}
-fn IR::Patch64(ctx, addr, value)
-{
-    IR::PatchDyn(ctx, addr, value, 8);
-}
-
 fn IR::PushCompare(ctx, cond)
 {
     // cmp rax, rbx
-    IR::PushREXW(ctx);
-    IR::Push8(ctx, 57);
-    IR::Push8(ctx, 216);
+    Enc::REXW(ctx);
+    Enc::Push8(ctx, 57);
+    Enc::Push8(ctx, 216);
 
     // setcc cl
-    IR::Push8(ctx, 15); // 0xf -> setcc
-    IR::Push8(ctx, cond);
-    IR::Push8(ctx, 193); // 0xc1 -> cl
+    Enc::Push8(ctx, 15); // 0xf -> setcc
+    Enc::Push8(ctx, cond);
+    Enc::Push8(ctx, 193); // 0xc1 -> cl
 
     // movzx rax, cl
-    IR::PushREXW(ctx);
-    IR::Push8(ctx, 15);  // 0xf -> movzx
-    IR::Push8(ctx, 182); // 0xb6 -> movzbq
-    IR::Push8(ctx, 193); // 0xc1 -> cl
+    Enc::REXW(ctx);
+    Enc::Push8(ctx, 15);  // 0xf -> movzx
+    Enc::Push8(ctx, 182); // 0xb6 -> movzbq
+    Enc::Push8(ctx, 193); // 0xc1 -> cl
 
 }
 
@@ -219,7 +155,7 @@ fn IR::PostStatic(ctx, static_nodes)
     // because it doesn't have to emit megabytes
     // of zero-initialized static buffers.
 {
-    put base_ptr = IR::Addr(ctx);
+    put base_ptr = Enc::Addr(ctx);
     put offset = 0;
     put i = 0;
 
@@ -230,7 +166,7 @@ fn IR::PostStatic(ctx, static_nodes)
         put arg  = node.IR::Node::ARG;
         put buffer_size = arg << 3;
 
-        IR::Patch64(ctx, addr, base_ptr + offset);
+        Enc::Patch64(ctx, addr, base_ptr + offset);
 
         put i = i + 1;
         put offset = offset + buffer_size;
@@ -260,17 +196,17 @@ fn IR::PostPatch(ctx, patch_nodes)
         jump loop;
 
         lab op_string;
-            put base_ptr = IR::Addr(ctx);
+            put base_ptr = Enc::Addr(ctx);
 
             put i = 0;
             lab op_string_loop;
                 put char = arg.i;
                 put i = i + 1;
 
-                IR::Push64(ctx, char);
+                Enc::Push64(ctx, char);
             jump op_string_loop ~ char != '\0';
 
-            IR::Patch64(ctx, addr, base_ptr);
+            Enc::Patch64(ctx, addr, base_ptr);
             jump loop;
 
 
@@ -282,7 +218,7 @@ fn IR::PostPatch(ctx, patch_nodes)
 
             put target_addr = arg.IR::Node::ADDR;
             put offset = (target_addr - addr) - 4;
-            IR::Patch32(ctx, addr, offset);
+            Enc::Patch32(ctx, addr, offset);
             jump loop;
 
 
@@ -357,103 +293,99 @@ lab loop;
     Error::PrintError("INTERNAL: Invalid IR opcode %d", [opcode]);
 
 lab asm_ref;
-    put iter.IR::Node::ADDR = IR::Addr(ctx);
+    put iter.IR::Node::ADDR = Enc::Addr(ctx);
     jump loop;    
 
 lab asm_load_int;
-    IR::PushREXW(ctx);
-    IR::Push8(ctx, 184); // B8 + 0 (0 -> rax)
-    IR::Push64(ctx, arg);
+    Enc::REXW(ctx);
+    Enc::Push8(ctx, 184); // B8 + 0 (0 -> rax)
+    Enc::Push64(ctx, arg);
     jump loop;
 
 lab asm_load_local;
-    IR::PushREXW(ctx);
-    IR::Push8(ctx, 139); // 0x8b
-    IR::Push8(ctx, 133); // 0x85
-    IR::Push32(ctx, (1 << 32) - arg);
+    Enc::REXW(ctx);
+    Enc::Push8(ctx, 139); // 0x8b
+    Enc::Push8(ctx, 133); // 0x85
+    Enc::Push32(ctx, (1 << 32) - arg);
     jump loop;
 lab asm_store_local;
-    IR::PushREXW(ctx);
-    IR::Push8(ctx, 137); // 0x89
-    IR::Push8(ctx, 133); // 0x85
-    IR::Push32(ctx, (1 << 32) - arg);
+    Enc::REXW(ctx);
+    Enc::Push8(ctx, 137); // 0x89
+    Enc::Push8(ctx, 133); // 0x85
+    Enc::Push32(ctx, (1 << 32) - arg);
     jump loop;
 
 lab asm_enter;
-    //IR::Push8(ctx, 200); // 0xC8 -> enter
-    //IR::Push16(ctx, arg); // low byte
-    //IR::Push8(ctx, 0);   // zero-nested
-
-	IR::Push8(ctx, 85);
-	IR::PushREXW(ctx);
-	IR::Push8(ctx, 137);
-	IR::Push8(ctx, 229);
-	IR::PushREXW(ctx);
-	IR::Push8(ctx, 129);
-	IR::Push8(ctx, 236);
-	IR::Push32(ctx, arg);
+	Enc::Push8(ctx, 85);
+	Enc::REXW(ctx);
+	Enc::Push8(ctx, 137);
+	Enc::Push8(ctx, 229);
+	Enc::REXW(ctx);
+	Enc::Push8(ctx, 129);
+	Enc::Push8(ctx, 236);
+	Enc::Push32(ctx, arg);
 
     jump loop;
 
 lab asm_leave;
-    IR::Push8(ctx, 201); // 0xC9 -> leave
-    IR::Push8(ctx, 195); // 0xC3 -> near return
+    Enc::Push8(ctx, 201); // 0xC9 -> leave
+    Enc::Push8(ctx, 195); // 0xC3 -> near return
     jump loop;
 
 lab asm_push;
-    IR::Push8(ctx, 80); // 0x50 -> push rax
+    Enc::Push8(ctx, 80); // 0x50 -> push rax
     jump loop;
 lab asm_pop;
-    IR::Push8(ctx, 88); // 0x58 -> pop rax
+    Enc::Push8(ctx, 88); // 0x58 -> pop rax
     jump loop;
 lab asm_push_aux;
-    IR::Push8(ctx, 83); // 0x53 -> push rbx
+    Enc::Push8(ctx, 83); // 0x53 -> push rbx
     jump loop;
 lab asm_pop_aux;
-    IR::Push8(ctx, 91); // 0x5b -> pop rbx
+    Enc::Push8(ctx, 91); // 0x5b -> pop rbx
     jump loop;
 
 lab asm_call;
-    IR::Push8(ctx, 232);
-    put iter.IR::Node::ADDR = IR::Addr(ctx);
-    IR::Push32(ctx, 0); //rel32;
+    Enc::Push8(ctx, 232);
+    put iter.IR::Node::ADDR = Enc::Addr(ctx);
+    Enc::Push32(ctx, 0); //rel32;
     Dyn::Push(patch_nodes, iter);
     jump loop;
 
 lab asm_jmp;
-    IR::Push8(ctx, 233);
-    put iter.IR::Node::ADDR = IR::Addr(ctx);
-    IR::Push32(ctx, 0); //rel32
+    Enc::Push8(ctx, 233);
+    put iter.IR::Node::ADDR = Enc::Addr(ctx);
+    Enc::Push32(ctx, 0); //rel32
     Dyn::Push(patch_nodes, iter);
     jump loop;
 
 lab asm_jnz;
     // test rax, rax
-    IR::PushREXW(ctx);
-    IR::Push8(ctx, 133);
-    IR::Push8(ctx, 192);
+    Enc::REXW(ctx);
+    Enc::Push8(ctx, 133);
+    Enc::Push8(ctx, 192);
 
-    IR::Push8(ctx, 15);
-    IR::Push8(ctx, 133);
-    put iter.IR::Node::ADDR = IR::Addr(ctx);
-    IR::Push32(ctx, 0); //rel32
+    Enc::Push8(ctx, 15);
+    Enc::Push8(ctx, 133);
+    put iter.IR::Node::ADDR = Enc::Addr(ctx);
+    Enc::Push32(ctx, 0); //rel32
     Dyn::Push(patch_nodes, iter);
     jump loop;
     
     
-lab asm_add; IR::PushREXW(ctx); IR::Push8(ctx, 1);  IR::Push8(ctx, 216); jump loop;
-lab asm_sub; IR::PushREXW(ctx); IR::Push8(ctx, 41); IR::Push8(ctx, 216); jump loop;
+lab asm_add; Enc::REXW(ctx); Enc::Push8(ctx, 1);  Enc::Push8(ctx, 216); jump loop;
+lab asm_sub; Enc::REXW(ctx); Enc::Push8(ctx, 41); Enc::Push8(ctx, 216); jump loop;
 lab asm_dot;
-    IR::PushREXW(ctx);
-    IR::Push8(ctx, 139);
-    IR::Push8(ctx, 4);
-    IR::Push8(ctx, 216);
+    Enc::REXW(ctx);
+    Enc::Push8(ctx, 139);
+    Enc::Push8(ctx, 4);
+    Enc::Push8(ctx, 216);
     jump loop;
 lab asm_double_dot;
-    IR::PushREXW(ctx);
-    IR::Push8(ctx, 141);
-    IR::Push8(ctx, 4);
-    IR::Push8(ctx, 216);
+    Enc::REXW(ctx);
+    Enc::Push8(ctx, 141);
+    Enc::Push8(ctx, 4);
+    Enc::Push8(ctx, 216);
     jump loop;
 
 lab asm_equal;     IR::PushCompare(ctx, 148); jump loop;
@@ -462,29 +394,29 @@ lab asm_lesser;    IR::PushCompare(ctx, 146); jump loop;
 lab asm_greater;   IR::PushCompare(ctx, 151); jump loop;
 
 lab asm_mul; 
-    IR::PushREXW(ctx); IR::Push8(ctx, 247); IR::Push8(ctx, 227); // mul rbx
+    Enc::REXW(ctx); Enc::Push8(ctx, 247); Enc::Push8(ctx, 227); // mul rbx
     jump loop;
 lab asm_div; 
-    IR::PushREXW(ctx); IR::Push8(ctx, 49);  IR::Push8(ctx, 210); // xor rdx, rdx
-    IR::PushREXW(ctx); IR::Push8(ctx, 247); IR::Push8(ctx, 243); // div rbx
+    Enc::REXW(ctx); Enc::Push8(ctx, 49);  Enc::Push8(ctx, 210); // xor rdx, rdx
+    Enc::REXW(ctx); Enc::Push8(ctx, 247); Enc::Push8(ctx, 243); // div rbx
     jump loop;
 lab asm_mod; 
-    IR::PushREXW(ctx); IR::Push8(ctx, 49);  IR::Push8(ctx, 210); // xor rdx, rdx
-    IR::PushREXW(ctx); IR::Push8(ctx, 247); IR::Push8(ctx, 243); // div rbx
-    IR::PushREXW(ctx); IR::Push8(ctx, 137); IR::Push8(ctx, 208); // mov rax, rdx
+    Enc::REXW(ctx); Enc::Push8(ctx, 49);  Enc::Push8(ctx, 210); // xor rdx, rdx
+    Enc::REXW(ctx); Enc::Push8(ctx, 247); Enc::Push8(ctx, 243); // div rbx
+    Enc::REXW(ctx); Enc::Push8(ctx, 137); Enc::Push8(ctx, 208); // mov rax, rdx
     jump loop;
 
-lab asm_and; IR::PushREXW(ctx); IR::Push8(ctx, 33); IR::Push8(ctx, 216); jump loop;
-lab asm_or ; IR::PushREXW(ctx); IR::Push8(ctx,  9); IR::Push8(ctx, 216); jump loop;
-lab asm_xor; IR::PushREXW(ctx); IR::Push8(ctx, 49); IR::Push8(ctx, 216); jump loop;
+lab asm_and; Enc::REXW(ctx); Enc::Push8(ctx, 33); Enc::Push8(ctx, 216); jump loop;
+lab asm_or ; Enc::REXW(ctx); Enc::Push8(ctx,  9); Enc::Push8(ctx, 216); jump loop;
+lab asm_xor; Enc::REXW(ctx); Enc::Push8(ctx, 49); Enc::Push8(ctx, 216); jump loop;
 
 lab asm_shr; 
-    IR::PushREXW(ctx); IR::Push8(ctx, 137); IR::Push8(ctx, 217); // mov rcx, rbx
-    IR::PushREXW(ctx); IR::Push8(ctx, 211); IR::Push8(ctx, 232); // shr rax, cl
+    Enc::REXW(ctx); Enc::Push8(ctx, 137); Enc::Push8(ctx, 217); // mov rcx, rbx
+    Enc::REXW(ctx); Enc::Push8(ctx, 211); Enc::Push8(ctx, 232); // shr rax, cl
     jump loop;
 lab asm_shl;
-    IR::PushREXW(ctx); IR::Push8(ctx, 137); IR::Push8(ctx, 217); // mov rcx, rbx
-    IR::PushREXW(ctx); IR::Push8(ctx, 211); IR::Push8(ctx, 224); // shl rax, cl
+    Enc::REXW(ctx); Enc::Push8(ctx, 137); Enc::Push8(ctx, 217); // mov rcx, rbx
+    Enc::REXW(ctx); Enc::Push8(ctx, 211); Enc::Push8(ctx, 224); // shl rax, cl
     jump loop;
 
 lab asm_load_param;
@@ -497,12 +429,12 @@ lab asm_load_param;
     jump asm_load_param_r9 ~ arg  == 6;
     Error::Error("PANIC: INTERNAL ERROR, DO NOT RUN EXECUTABLE");
 
-    lab asm_load_param_rdi; IR::Push8(ctx, 72); IR::Push8(ctx, 137); IR::Push8(ctx, 248); jump loop;
-    lab asm_load_param_rsi; IR::Push8(ctx, 72); IR::Push8(ctx, 137); IR::Push8(ctx, 240); jump loop;
-    lab asm_load_param_rdx; IR::Push8(ctx, 72); IR::Push8(ctx, 137); IR::Push8(ctx, 208); jump loop;
-    lab asm_load_param_r10; IR::Push8(ctx, 76); IR::Push8(ctx, 137); IR::Push8(ctx, 208); jump loop;
-    lab asm_load_param_r8 ; IR::Push8(ctx, 76); IR::Push8(ctx, 137); IR::Push8(ctx, 192); jump loop;
-    lab asm_load_param_r9 ; IR::Push8(ctx, 76); IR::Push8(ctx, 137); IR::Push8(ctx, 200); jump loop;
+    lab asm_load_param_rdi; Enc::Push8(ctx, 72); Enc::Push8(ctx, 137); Enc::Push8(ctx, 248); jump loop;
+    lab asm_load_param_rsi; Enc::Push8(ctx, 72); Enc::Push8(ctx, 137); Enc::Push8(ctx, 240); jump loop;
+    lab asm_load_param_rdx; Enc::Push8(ctx, 72); Enc::Push8(ctx, 137); Enc::Push8(ctx, 208); jump loop;
+    lab asm_load_param_r10; Enc::Push8(ctx, 76); Enc::Push8(ctx, 137); Enc::Push8(ctx, 208); jump loop;
+    lab asm_load_param_r8 ; Enc::Push8(ctx, 76); Enc::Push8(ctx, 137); Enc::Push8(ctx, 192); jump loop;
+    lab asm_load_param_r9 ; Enc::Push8(ctx, 76); Enc::Push8(ctx, 137); Enc::Push8(ctx, 200); jump loop;
 
 lab asm_store_param;
     jump asm_store_param_rax ~ arg == 0;
@@ -510,52 +442,52 @@ lab asm_store_param;
     jump asm_store_param_rsi ~ arg == 2;
     jump asm_store_param_rdx ~ arg == 3;
 
-    IR::Push8(ctx, 65);
+    Enc::Push8(ctx, 65);
     jump asm_store_param_r10 ~ arg == 4;
     jump asm_store_param_r8 ~ arg  == 5;
     jump asm_store_param_r9 ~ arg  == 6;
     Error::Error("PANIC: INTERNAL ERROR, DO NOT RUN EXECUTABLE");
 
-    lab asm_store_param_rax; IR::Push8(ctx, 88); jump loop;
-    lab asm_store_param_rdi; IR::Push8(ctx, 95); jump loop;
-    lab asm_store_param_rsi; IR::Push8(ctx, 94); jump loop;
-    lab asm_store_param_rdx; IR::Push8(ctx, 90); jump loop;
+    lab asm_store_param_rax; Enc::Push8(ctx, 88); jump loop;
+    lab asm_store_param_rdi; Enc::Push8(ctx, 95); jump loop;
+    lab asm_store_param_rsi; Enc::Push8(ctx, 94); jump loop;
+    lab asm_store_param_rdx; Enc::Push8(ctx, 90); jump loop;
 
-    lab asm_store_param_r10; IR::Push8(ctx, 90); jump loop;
-    lab asm_store_param_r8 ; IR::Push8(ctx, 88); jump loop;
-    lab asm_store_param_r9 ; IR::Push8(ctx, 89); jump loop;
+    lab asm_store_param_r10; Enc::Push8(ctx, 90); jump loop;
+    lab asm_store_param_r8 ; Enc::Push8(ctx, 88); jump loop;
+    lab asm_store_param_r9 ; Enc::Push8(ctx, 89); jump loop;
 
 lab asm_indirect_store;
-    IR::PushREXW(ctx);
-    IR::Push8(ctx, 137);
-    IR::Push8(ctx, 24);
+    Enc::REXW(ctx);
+    Enc::Push8(ctx, 137);
+    Enc::Push8(ctx, 24);
     jump loop;
 lab asm_offset_store;
-    IR::PushREXW(ctx);
-    IR::Push8(ctx, 137); // mov m, r
-    IR::Push8(ctx, 131); // ModR/M 0x83 -> [EBX + disp32]
-    IR::Push32(ctx, arg);
+    Enc::REXW(ctx);
+    Enc::Push8(ctx, 137); // mov m, r
+    Enc::Push8(ctx, 131); // ModR/M 0x83 -> [EBX + disp32]
+    Enc::Push32(ctx, arg);
     jump loop;
 
 lab asm_syscall;
-    IR::Push8(ctx, 15);
-    IR::Push8(ctx, 5);
+    Enc::Push8(ctx, 15);
+    Enc::Push8(ctx, 5);
     jump loop;
 
 lab asm_load_string;
-    IR::PushREXW(ctx);
-    IR::Push8(ctx, 184);
-    put iter.IR::Node::ADDR = IR::Addr(ctx);
-    IR::Push64(ctx, 0);
+    Enc::REXW(ctx);
+    Enc::Push8(ctx, 184);
+    put iter.IR::Node::ADDR = Enc::Addr(ctx);
+    Enc::Push64(ctx, 0);
 
     Dyn::Push(patch_nodes, iter);
     jump loop;
 
 lab asm_load_static;
-    IR::PushREXW(ctx);
-    IR::Push8(ctx, 184);
-    put iter.IR::Node::ADDR = IR::Addr(ctx);
-    IR::Push64(ctx, 0);
+    Enc::REXW(ctx);
+    Enc::Push8(ctx, 184);
+    put iter.IR::Node::ADDR = Enc::Addr(ctx);
+    Enc::Push64(ctx, 0);
 
     Dyn::Push(static_nodes, iter);
     jump loop;
@@ -579,26 +511,26 @@ fn IR::AsmFloat(ctx, iter)
     put arg = iter.IR::Node::ARG;
 
 	// mov xmm0, rax
-	IR::Push8(ctx, 102); 
-	IR::PushREXW(ctx);
-	IR::Push8(ctx, 15);
-	IR::Push8(ctx, 110);
-	IR::Push8(ctx, 192);
+	Enc::Push8(ctx, 102); 
+	Enc::REXW(ctx);
+	Enc::Push8(ctx, 15);
+	Enc::Push8(ctx, 110);
+	Enc::Push8(ctx, 192);
 
 	// mov xmm1, rbx
-	IR::Push8(ctx, 102); 
-	IR::PushREXW(ctx);
-	IR::Push8(ctx, 15);
-	IR::Push8(ctx, 110);
-	IR::Push8(ctx, 203);
+	Enc::Push8(ctx, 102); 
+	Enc::REXW(ctx);
+	Enc::Push8(ctx, 15);
+	Enc::Push8(ctx, 110);
+	Enc::Push8(ctx, 203);
 
 	// modulo does not use the common operation prefix,
 	// because it is composed from multiple instructions.
 	jump asm_mod ~ arg == IR::FloatOp::MOD;
 
 	// common prefix for operations
-	IR::Push8(ctx, 242);
-	IR::Push8(ctx, 15);
+	Enc::Push8(ctx, 242);
+	Enc::Push8(ctx, 15);
 
 	jump asm_add ~ arg == IR::FloatOp::ADD;
 	jump asm_sub ~ arg == IR::FloatOp::SUB;
@@ -607,11 +539,11 @@ fn IR::AsmFloat(ctx, iter)
 	jump asm_cmp ~ arg == IR::FloatOp::LESSER;
 	jump asm_cmp ~ arg == IR::FloatOp::GREATER;
 
-	lab asm_add; IR::Push8(ctx,  88); jump done; // addsd xmm0, xmm1
-	lab asm_sub; IR::Push8(ctx,  92); jump done; // subsd xmm0, xmm1
-	lab asm_mul; IR::Push8(ctx,  89); jump done; // mulsd xmm0, xmm1
-	lab asm_div; IR::Push8(ctx,  94); jump done; // divsd xmm0, xmm1
-	lab asm_cmp; IR::Push8(ctx, 194); jump done; // cmpsd xmm0, xmm1, op
+	lab asm_add; Enc::Push8(ctx,  88); jump done; // addsd xmm0, xmm1
+	lab asm_sub; Enc::Push8(ctx,  92); jump done; // subsd xmm0, xmm1
+	lab asm_mul; Enc::Push8(ctx,  89); jump done; // mulsd xmm0, xmm1
+	lab asm_div; Enc::Push8(ctx,  94); jump done; // divsd xmm0, xmm1
+	lab asm_cmp; Enc::Push8(ctx, 194); jump done; // cmpsd xmm0, xmm1, op
 
 	lab asm_mod;
 		// this is, unfortunately, rather complicated.
@@ -626,32 +558,32 @@ fn IR::AsmFloat(ctx, iter)
         //  12: f2 0f 5c c2        subsd  xmm0,xmm2
         //   (_MM_FROUND_TO_ZERO = 0x03)
 
-        IR::Push8(ctx, 102); // 0x66
-        IR::Push8(ctx, 15);  // 0x0f
-        IR::Push8(ctx, 40);  // 0x28
-        IR::Push8(ctx, 208); // 0xd0
+        Enc::Push8(ctx, 102); // 0x66
+        Enc::Push8(ctx, 15);  // 0x0f
+        Enc::Push8(ctx, 40);  // 0x28
+        Enc::Push8(ctx, 208); // 0xd0
 
-        IR::Push8(ctx, 242); // 0xf2
-        IR::Push8(ctx, 15);  // 0x0f
-        IR::Push8(ctx, 94);  // 0x53
-        IR::Push8(ctx, 209); // 0xd1
+        Enc::Push8(ctx, 242); // 0xf2
+        Enc::Push8(ctx, 15);  // 0x0f
+        Enc::Push8(ctx, 94);  // 0x53
+        Enc::Push8(ctx, 209); // 0xd1
 
-        IR::Push8(ctx, 102); // 0x66
-        IR::Push8(ctx, 15);  // 0x0f
-        IR::Push8(ctx, 58);  // 0x3a
-        IR::Push8(ctx, 11);  // 0x0b
-        IR::Push8(ctx, 210); // 0xd2
-        IR::Push8(ctx, 03);  // 0x03
+        Enc::Push8(ctx, 102); // 0x66
+        Enc::Push8(ctx, 15);  // 0x0f
+        Enc::Push8(ctx, 58);  // 0x3a
+        Enc::Push8(ctx, 11);  // 0x0b
+        Enc::Push8(ctx, 210); // 0xd2
+        Enc::Push8(ctx, 03);  // 0x03
 
-        IR::Push8(ctx, 242); // 0xf2
-        IR::Push8(ctx, 15);  // 0x0f
-        IR::Push8(ctx, 89);  // 0x59
-        IR::Push8(ctx, 209); // 0xd1
+        Enc::Push8(ctx, 242); // 0xf2
+        Enc::Push8(ctx, 15);  // 0x0f
+        Enc::Push8(ctx, 89);  // 0x59
+        Enc::Push8(ctx, 209); // 0xd1
 
-        IR::Push8(ctx, 242); // 0xf2
-        IR::Push8(ctx, 15);  // 0x0f
-        IR::Push8(ctx, 92);  // 0x5c
-        IR::Push8(ctx, 194); // 0x0f
+        Enc::Push8(ctx, 242); // 0xf2
+        Enc::Push8(ctx, 15);  // 0x0f
+        Enc::Push8(ctx, 92);  // 0x5c
+        Enc::Push8(ctx, 194); // 0x0f
 
 		jump skip_suffixing;
 
@@ -660,7 +592,7 @@ fn IR::AsmFloat(ctx, iter)
 	// common ModRM: 0xc1
 	//  addr=2 -> direct
 	//  reg=0, r/m=1
-	IR::Push8(ctx, 193);
+	Enc::Push8(ctx, 193);
 
 	// operator suffix for compare 
 	jump op_lt ~ arg == IR::FloatOp::LESSER;
@@ -668,18 +600,18 @@ fn IR::AsmFloat(ctx, iter)
 	jump op_done;
 
 	// https://www.felixcloutier.com/x86/cmpsd
-	lab op_lt; IR::Push8(ctx, 1);  jump op_done;
-	lab op_gt; IR::Push8(ctx, 14); jump op_done;
+	lab op_lt; Enc::Push8(ctx, 1);  jump op_done;
+	lab op_gt; Enc::Push8(ctx, 14); jump op_done;
 	lab op_done;
 
 lab skip_suffixing;
 
 	// mov rax, xmm0
-	IR::Push8(ctx, 102); 
-	IR::PushREXW(ctx);
-	IR::Push8(ctx, 15);
-	IR::Push8(ctx, 126);
-	IR::Push8(ctx, 192);
+	Enc::Push8(ctx, 102); 
+	Enc::REXW(ctx);
+	Enc::Push8(ctx, 15);
+	Enc::Push8(ctx, 126);
+	Enc::Push8(ctx, 192);
 }
 
 

@@ -7,15 +7,19 @@
     - fix bootstrap compiler
 
     - refactor
-    	-use bin/hex literals
+    	-use bin/hex literals /
 
     - compile-time strings
 
-	- operator precedence
-    - optimization
-    - dump IR into file
 
     - fast heap -> fix memory leaks
+
+    -next cycle
+    	-unary minus
+
+		- operator precedence
+	    - optimization
+	    - dump IR into file
 
 
 - stdlib
