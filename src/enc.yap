@@ -46,7 +46,78 @@ fn Enc::PatchDyn(ctx, addr, value, count)
 fn Enc::Patch32(ctx, addr, value) { Enc::PatchDyn(ctx, addr, value, 4); }
 fn Enc::Patch64(ctx, addr, value) { Enc::PatchDyn(ctx, addr, value, 8); }
 
+
+seq Enc::Regs
+{
+	RAX = 0, RCX, RDX, RBX, RSP, RBP, RSI, RDI,
+	R8  = 0, R9 , R10, R11, R12, R13, R14, R15,
+}
+seq Enc::Mode
+{
+	INDIR  = 0b00,
+	DISP8  = 0b01,
+	DISP32 = 0b10,
+	NORMAL = 0b11,
+}
+
+// these displacement emitting functions
+// are purely semantic.
+fn Enc::Disp32(ctx, value) { Enc::Push32(ctx, value); }
+
+fn Enc::MODRM(ctx, mod, rm, reg)
+{
+	put byte = (mod << 6) | (reg << 3) | rm;
+	Enc::Push8(ctx, byte);
+}
+
 fn Enc::REXW(ctx) { Enc::Push8(ctx, 0x48); }
 
+fn Enc::MOV_R64_IMM64(ctx, reg, imm)
+{
+	Enc::REXW  (ctx);
+	Enc::Push8 (ctx, 0xb8 + reg);
+	Enc::Push64(ctx, imm);
+}
+
+fn Enc::MOV_R64_RM64(ctx, dst, src, mod)
+{
+	Enc::REXW (ctx);
+	Enc::Push8(ctx, 0x8b);
+	Enc::MODRM(ctx, mod, src, dst);
+}
+fn Enc::MOV_RM64_R64(ctx, dst, src, mod)
+{
+	Enc::REXW (ctx);
+	Enc::Push8(ctx, 0x89);
+	Enc::MODRM(ctx, mod, dst, src);
+}
+
+fn Enc::SUB_RM64_IMM32(ctx, reg, imm)
+{
+	Enc::REXW  (ctx);
+	Enc::Push8 (ctx, 0x81);
+	Enc::MODRM (ctx, Enc::Mode::NORMAL, reg, 5);
+	Enc::Push32(ctx, imm);
+}
+
+
+fn Enc::PUSH_R64(ctx, reg) { Enc::Push8(ctx, 0x50 + reg); }
+fn Enc::POP_R64 (ctx, reg) { Enc::Push8(ctx, 0x58 + reg); }
+
+fn Enc::LEAVE(ctx) { Enc::Push8(ctx, 0xc9); }
+fn Enc::RET  (ctx) { Enc::Push8(ctx, 0xc3); }
+
+
+fn Enc::FCRT_OP_REL32(ctx, op, rel32)
+{
+	Enc::Push8(ctx, op);
+	put patch = Enc::Addr(ctx);
+	Enc::Push32(ctx, rel32);
+	return patch;
+}
+
+
+fn Enc::CALL_REL32(ctx, rel32) { return Enc::FCRT_OP_REL32(ctx, 0xe8, rel32); }
+fn Enc::JUMP_REL32(ctx, rel32) { return Enc::FCRT_OP_REL32(ctx, 0xe9, rel32); }
 
 

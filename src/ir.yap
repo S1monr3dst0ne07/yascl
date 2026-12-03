@@ -237,58 +237,49 @@ fn IR::Asm(ctx)
     put iter = ctx.Ctx::Global::IR_ROOT;
 
 lab loop;
-    put iter = iter.IR::Node::NEXT;
+    put iter  = iter.IR::Node::NEXT;
     jump done ~ iter == Mem::NULL;
+
     put opcode = iter.IR::Node::OPCODE;
-    put arg = iter.IR::Node::ARG;
+    put arg    = iter.IR::Node::ARG;
 
-    jump asm_ref      ~ opcode == IR::Op::REF;
-
-    jump asm_load_int ~ opcode == IR::Op::LOAD_INT;
-    jump asm_load_local  ~ opcode == IR::Op::LOAD_LOCAL;
-    jump asm_store_local ~ opcode == IR::Op::STORE_LOCAL;
-
-    jump asm_enter ~ opcode == IR::Op::ENTER;
-    jump asm_leave ~ opcode == IR::Op::LEAVE;
-
-    jump asm_push     ~ opcode == IR::Op::PUSH;
-    jump asm_pop      ~ opcode == IR::Op::POP;
-    jump asm_push_aux ~ opcode == IR::Op::PUSH_AUX;
-    jump asm_pop_aux  ~ opcode == IR::Op::POP_AUX;
-
-    jump asm_load_param  ~ opcode == IR::Op::LOAD_PARAM;
-    jump asm_store_param ~ opcode == IR::Op::STORE_PARAM;
-
-    jump asm_syscall ~ opcode == IR::Op::SYSCALL;
-
-    jump asm_load_string ~ opcode == IR::Op::LOAD_STRING;
-    jump asm_load_static ~ opcode == IR::Op::LOAD_STATIC;
-
+    jump asm_ref            ~ opcode == IR::Op::REF;
+    jump asm_load_int       ~ opcode == IR::Op::LOAD_INT;
+    jump asm_load_local     ~ opcode == IR::Op::LOAD_LOCAL;
+    jump asm_store_local    ~ opcode == IR::Op::STORE_LOCAL;
+    jump asm_enter          ~ opcode == IR::Op::ENTER;
+    jump asm_leave          ~ opcode == IR::Op::LEAVE;
+    jump asm_push           ~ opcode == IR::Op::PUSH;
+    jump asm_pop            ~ opcode == IR::Op::POP;
+    jump asm_push_aux       ~ opcode == IR::Op::PUSH_AUX;
+    jump asm_pop_aux        ~ opcode == IR::Op::POP_AUX;
+    jump asm_load_param     ~ opcode == IR::Op::LOAD_PARAM;
+    jump asm_store_param    ~ opcode == IR::Op::STORE_PARAM;
+    jump asm_syscall        ~ opcode == IR::Op::SYSCALL;
+    jump asm_load_string    ~ opcode == IR::Op::LOAD_STRING;
+    jump asm_load_static    ~ opcode == IR::Op::LOAD_STATIC;
     jump asm_indirect_store ~ opcode == IR::Op::INDIRECT_STORE;
     jump asm_offset_store   ~ opcode == IR::Op::OFFSET_STORE;
-
-    jump asm_call ~ opcode == IR::Op::CALL;
-    jump asm_jmp  ~ opcode == IR::Op::JMP;
-    jump asm_jnz  ~ opcode == IR::Op::JNZ;
-
-    jump asm_add        ~ opcode == IR::Op::ADD;
-    jump asm_sub        ~ opcode == IR::Op::SUB;
-    jump asm_dot        ~ opcode == IR::Op::DOT;
-    jump asm_double_dot ~ opcode == IR::Op::DOUBLE_DOT;
-    jump asm_equal      ~ opcode == IR::Op::EQUAL;
-    jump asm_not_equal  ~ opcode == IR::Op::NOT_EQUAL;
-    jump asm_lesser     ~ opcode == IR::Op::LESSER;
-    jump asm_greater    ~ opcode == IR::Op::GREATER;
-    jump asm_mul        ~ opcode == IR::Op::MUL;
-    jump asm_div        ~ opcode == IR::Op::DIV;
-    jump asm_mod        ~ opcode == IR::Op::MOD;
-    jump asm_and        ~ opcode == IR::Op::AND;
-    jump asm_or         ~ opcode == IR::Op::OR;
-    jump asm_xor        ~ opcode == IR::Op::XOR;
-    jump asm_shr        ~ opcode == IR::Op::SHR;
-    jump asm_shl        ~ opcode == IR::Op::SHL;
-
-    jump asm_float      ~ opcode == IR::Op::FLOAT;
+    jump asm_call           ~ opcode == IR::Op::CALL;
+    jump asm_jmp            ~ opcode == IR::Op::JMP;
+    jump asm_jnz            ~ opcode == IR::Op::JNZ;
+    jump asm_add            ~ opcode == IR::Op::ADD;
+    jump asm_sub            ~ opcode == IR::Op::SUB;
+    jump asm_dot            ~ opcode == IR::Op::DOT;
+    jump asm_double_dot     ~ opcode == IR::Op::DOUBLE_DOT;
+    jump asm_equal          ~ opcode == IR::Op::EQUAL;
+    jump asm_not_equal      ~ opcode == IR::Op::NOT_EQUAL;
+    jump asm_lesser         ~ opcode == IR::Op::LESSER;
+    jump asm_greater        ~ opcode == IR::Op::GREATER;
+    jump asm_mul            ~ opcode == IR::Op::MUL;
+    jump asm_div            ~ opcode == IR::Op::DIV;
+    jump asm_mod            ~ opcode == IR::Op::MOD;
+    jump asm_and            ~ opcode == IR::Op::AND;
+    jump asm_or             ~ opcode == IR::Op::OR;
+    jump asm_xor            ~ opcode == IR::Op::XOR;
+    jump asm_shr            ~ opcode == IR::Op::SHR;
+    jump asm_shl            ~ opcode == IR::Op::SHL;
+    jump asm_float          ~ opcode == IR::Op::FLOAT;
 
     Error::PrintError("INTERNAL: Invalid IR opcode %d", [opcode]);
 
@@ -297,65 +288,51 @@ lab asm_ref;
     jump loop;    
 
 lab asm_load_int;
-    Enc::REXW(ctx);
-    Enc::Push8(ctx, 184); // B8 + 0 (0 -> rax)
-    Enc::Push64(ctx, arg);
+	Enc::MOV_R64_IMM64(ctx, Enc::Regs::RAX, arg);
     jump loop;
 
 lab asm_load_local;
-    Enc::REXW(ctx);
-    Enc::Push8(ctx, 139); // 0x8b
-    Enc::Push8(ctx, 133); // 0x85
-    Enc::Push32(ctx, (1 << 32) - arg);
+	Enc::MOV_R64_RM64(
+		ctx, 
+		Enc::Regs::RAX,
+		Enc::Regs::RBP,
+		Enc::Mode::DISP32,
+	);
+    Enc::Disp32(ctx, (1 << 32) - arg);
     jump loop;
 lab asm_store_local;
-    Enc::REXW(ctx);
-    Enc::Push8(ctx, 137); // 0x89
-    Enc::Push8(ctx, 133); // 0x85
-    Enc::Push32(ctx, (1 << 32) - arg);
+	Enc::MOV_RM64_R64(
+		ctx,
+		Enc::Regs::RBP,
+		Enc::Regs::RAX,
+		Enc::Mode::DISP32,
+	);
+    Enc::Disp32(ctx, (1 << 32) - arg);
     jump loop;
 
 lab asm_enter;
-	Enc::Push8(ctx, 85);
-	Enc::REXW(ctx);
-	Enc::Push8(ctx, 137);
-	Enc::Push8(ctx, 229);
-	Enc::REXW(ctx);
-	Enc::Push8(ctx, 129);
-	Enc::Push8(ctx, 236);
-	Enc::Push32(ctx, arg);
-
+	Enc::PUSH_R64      (ctx, Enc::Regs::RBP);
+	Enc::MOV_RM64_R64  (ctx, Enc::Regs::RBP, Enc::Regs::RSP, Enc::Mode::NORMAL);
+	Enc::SUB_RM64_IMM32(ctx, Enc::Regs::RSP, arg);
     jump loop;
 
 lab asm_leave;
-    Enc::Push8(ctx, 201); // 0xC9 -> leave
-    Enc::Push8(ctx, 195); // 0xC3 -> near return
+	Enc::LEAVE(ctx);
+	Enc::RET  (ctx);
     jump loop;
 
-lab asm_push;
-    Enc::Push8(ctx, 80); // 0x50 -> push rax
-    jump loop;
-lab asm_pop;
-    Enc::Push8(ctx, 88); // 0x58 -> pop rax
-    jump loop;
-lab asm_push_aux;
-    Enc::Push8(ctx, 83); // 0x53 -> push rbx
-    jump loop;
-lab asm_pop_aux;
-    Enc::Push8(ctx, 91); // 0x5b -> pop rbx
-    jump loop;
+lab asm_push;     Enc::PUSH_R64(ctx, Enc::Regs::RAX); jump loop;
+lab asm_pop;      Enc::POP_R64 (ctx, Enc::Regs::RAX); jump loop;
+lab asm_push_aux; Enc::PUSH_R64(ctx, Enc::Regs::RBX); jump loop;
+lab asm_pop_aux;  Enc::POP_R64 (ctx, Enc::Regs::RBX); jump loop;
 
 lab asm_call;
-    Enc::Push8(ctx, 232);
-    put iter.IR::Node::ADDR = Enc::Addr(ctx);
-    Enc::Push32(ctx, 0); //rel32;
+	put iter.IR::Node::ADDR = Enc::CALL_REL32(ctx, 0);
     Dyn::Push(patch_nodes, iter);
     jump loop;
 
 lab asm_jmp;
-    Enc::Push8(ctx, 233);
-    put iter.IR::Node::ADDR = Enc::Addr(ctx);
-    Enc::Push32(ctx, 0); //rel32
+    put iter.IR::Node::ADDR = Enc::JUMP_REL32(ctx, 0);
     Dyn::Push(patch_nodes, iter);
     jump loop;
 
