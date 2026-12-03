@@ -75,20 +75,30 @@ fn Str::FromSignedBase(numb, base)
     return Str::FromIntBase(numb, base);
 }
 
-// Digits: 0-9, A-Z
 fn Str::ToIntBase(str, base)
 {
+	// supports digits: 0-9, A-Z, a-z
     put numb = 0;
 
     lab loop;
-        put char = str.0;
+        put char = str . 0;
+        put str  = str : 1;
         jump done ~ char == '\0';
-        put str = str : 1;
 
-        put numb = (numb * base)
-                 + ((char - '0') * (char < 'A'))
-                 + ((10 + (char - 'A')) * (char > '9'));
-    jump loop;
+        jump numeral ~ (char - '0') < (('9' - '0') + 1);
+        jump upper   ~ (char - 'A') < (('Z' - 'A') + 1);
+        jump lower   ~ (char - 'a') < (('z' - 'a') + 1);
+
+        jump loop;
+
+	lab numeral; put digit = (char - '0')     ; jump final;
+	lab upper  ; put digit = (char - 'A') + 10; jump final;
+	lab lower  ; put digit = (char - 'a') + 10; jump final;
+
+	lab final;
+		put numb = (numb * base) + digit;
+		jump loop;
+
     lab done;
 
     return numb;
