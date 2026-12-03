@@ -9,7 +9,7 @@ use "src/lex.yap"
 use "src/ctx.yap"
 use "src/error.yap"
 use "src/ast/prog.yap"
-//use "src/section.yap"
+use "src/section.yap"
 
 
 seq Options
@@ -91,7 +91,7 @@ fn main(argc, argv)
     IR::Asm(ctx);
 
     add_entry_point_symbol(ctx);
-    //Section::Gen(ctx);
+    Section::Gen(ctx);
 
     print("Compilation successful\n");
     Ctx::Output(ctx, opt.Options::OUTPUT);
