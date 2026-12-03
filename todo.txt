@@ -3,8 +3,7 @@
     - optimization
     - dump IR into file
 
-    - implement hex constants
-    	- refactor backend
+	- refactor backend
 
     (
     	(it's kinda good enough)

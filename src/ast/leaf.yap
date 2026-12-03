@@ -69,6 +69,7 @@ fn Ast::Leaf::Parse(stream)
     jump array     ~ Str::Diff(content, "[") == 0;
     jump call      ~ Str::Diff(next, "(") == 0;
     jump number    ~ Str::IsNumber(content);
+    jump hex_lit   ~ ((content.0) == '0') & ((content.1) == 'x');
     jump meta;
 
 lab sub_expr;
@@ -136,9 +137,17 @@ lab call;
         subnode, Ast::Leaf::Kind::CALL, info
     );
 
+lab hex_lit;
+	put number = Str::ToIntBase(content : 2, 16);
+	jump make_number_node;
+
 lab number;
+	put number = Str::ToInt(content);
+	jump make_number_node;
+
+lab make_number_node;
     put node = Ast::Leaf::Local::MakeLeaf(
-        Str::ToInt(content), Ast::Leaf::Kind::NUMBER, info
+        number, Ast::Leaf::Kind::NUMBER, info
     );
     put node.Ast::Leaf::INT_LEN = Str::Len(content);
     return node;

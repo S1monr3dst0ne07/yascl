@@ -5,12 +5,13 @@ use "lib/debug.yap"
 
 fn main()
 {
-	print("%d\n", [Str::ToIntBase("69", 16)]);
-	print("%d\n", [Str::ToIntBase("64", 16)]);
-	print("%d\n", [Str::ToIntBase("AA", 16)]);
-	print("%d\n", [Str::ToIntBase("aa", 16)]);
-	print("%d\n", [Str::ToIntBase("bc", 16)]);
-	print("%d\n", [Str::ToIntBase("df", 16)]);
+	print("%d\n", [0x69]);
+	print("%d\n", [0x64]);
+	print("%d\n", [0xAA]);
+	print("%d\n", [0xaa]);
+	print("%d\n", [0xbc]);
+	print("%d\n", [0xdef]);
+	print("%d\n", [0xdeadc0de]);
 }
 
 
