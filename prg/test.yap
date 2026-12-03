@@ -3,14 +3,24 @@
 use "lib/str.yap"
 use "lib/debug.yap"
 
+seq test1
+{
+	a = 10,
+	b = 20,
+	c = test1::a + test1::b,
+}
+
+seq test2
+{
+	__first = test1,
+	a,
+}
+
+
 fn main()
 {
-	print("%d\n", [0b01101001]);
-	print("%d\n", [0b01100100]);
-	print("%d\n", [0b10101010]);
-	print("%d\n", [0xbc]);
-	print("%d\n", [0xdef]);
-	print("%d\n", [0xdeadc0de]);
+	print("%d\n", [test1::c]);
+	print("%d\n", [test2::a]);
 }
 
 

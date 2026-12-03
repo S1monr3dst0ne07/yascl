@@ -6,14 +6,8 @@
 	- factor out keywords into `config.yap`
     - fix bootstrap compiler
 
-    (
-    	(it's kinda good enough)
-	    ( 
-	        - this requires global context during parse-time.
-	        - hence it should require deep restructuring of the entire compiler.
-	    )
-	    -fix seq value expr parsing and comptime eval
-	)
+    - refactor
+    	-use bin/hex literals
 
 	- operator precedence
     - optimization

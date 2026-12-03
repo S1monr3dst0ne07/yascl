@@ -129,7 +129,10 @@ fn Ast::Prog::ParseSeq(stream, ctx)
 
         jump skip_assign ~ Lex::TestNeg(stream, "=", Lex::Kind::SYMBOL);
             Lex::Expect(stream, "=");
-            put i = Str::ToInt(Lex::Pop(stream));
+            put expr = Ast::Expr::Parse(stream);
+            Ast::Expr::Resolve     (expr, ctx);
+            put i = Ast::Expr::Eval(expr, ctx);
+            Ast::Expr::Void(expr);
         lab skip_assign;
 
         Str::Format(iden, "%s::%s", [name, field]);
