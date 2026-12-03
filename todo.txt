@@ -1,9 +1,10 @@
 
 - compiler
-    - optimization
-    - dump IR into file
-
 	- refactor backend
+    - untangle encodings from backend
+
+	- factor out keywords into `config.yap`
+    - fix bootstrap compiler
 
     (
     	(it's kinda good enough)
@@ -14,16 +15,11 @@
 	    -fix seq value expr parsing and comptime eval
 	)
 
-    - untangle call from Ast::Leaf::Call
-    - make separate linker and assembler
-    	file from ir.yap
-
-    - fix bootstrap compiler
-    - fix prg/mandel-ascii.yap
-
 	- operator precedence
+    - optimization
+    - dump IR into file
 
-	- factor out keywords into `config.yap`
+    - fast heap -> fix memory leaks
 
 
 - stdlib
@@ -32,4 +28,4 @@
 		- SetCursor, SetColor, etc.
 	- fix time.yap, making bindings for time.h
 	- implement poll bindings
-	- better heap
+	- better fast heap

@@ -2,7 +2,7 @@
 
 use "lib/ht.yap"
 use "src/ctx.yap"
-
+use "src/ast/fncall.yap"
 
 seq Ast::Leaf
 {
@@ -16,12 +16,6 @@ seq Ast::Leaf
     INT_LEN, 
 
     INFO,  // Lex::Info
-}
-
-seq Ast::Leaf::Call
-{
-    NAME,   // Str
-    PARAMS, // Dyn<Ast::Expr>
 }
 
 seq Ast::Leaf::Kind
@@ -117,25 +111,9 @@ lab string;
 
 
 lab call;
-    Lex::Expect(stream, "(");
-    put params = Dyn::Create();
-    
-    lab call_loop;
-        jump call_done ~ Lex::Test(stream, ")", Lex::Kind::PAREN);
-        Dyn::Push(params, Ast::Expr::Parse(stream));
-        
-        jump call_loop ~ Lex::TestNeg(stream, ",", Lex::Kind::SYMBOL);
-	        Lex::Expect(stream, ",");
-        jump call_loop;
-    lab call_done;
-
-    Lex::Expect(stream, ")");
-    put subnode = Chunk::New(Ast::Leaf::Call);
-    put subnode.Ast::Leaf::Call::NAME = Str::Copy(content);
-    put subnode.Ast::Leaf::Call::PARAMS = params;
-
     return Ast::Leaf::Local::MakeLeaf(
-        subnode, Ast::Leaf::Kind::CALL, info
+    	Ast::FnCall::Parse(stream, content),
+        Ast::Leaf::Kind::CALL, info
     );
 
 lab hex_lit;
@@ -212,7 +190,7 @@ fn Ast::Leaf::Resolve(node, ctx)
         jump done;
 
     lab call;
-        put container = value.Ast::Leaf::Call::PARAMS;
+        put container = value.Ast::FnCall::PARAMS;
         Ast::Leaf::ResolveContainer(container, ctx);
         jump done;
 
@@ -260,50 +238,8 @@ lab load_subexpr;
     jump done;
 
 lab load_call;
-    put name   = value.Ast::Leaf::Call::NAME;
-    put params = value.Ast::Leaf::Call::PARAMS;
-    put param_count = Dyn::Size(params);
-
-    jump num_param_fine ~ param_count < 8;
-        Error::LexError(
-            info,
-            "Call to function `%s` with %d parameter, only up to 7 paramters are allowed",
-            name,
-            param_count,
-        );
-    lab num_param_fine;
-
-    // push call results
-    put i = 0;
-    lab push_loop;
-        jump push_done ~ i == param_count;
-        put param = Dyn::Ptr(params).i;
-        put i = i + 1;
-
-        Ast::Expr::Load(param, ctx);
-        IR::Emit(ctx, IR::Op::PUSH);
-        jump push_loop;
-    lab push_done;
-
-    // pop into passing regs
-    lab pop_loop;
-        jump pop_done ~ i == 0;
-        put i = i - 1;
-        IR::Emit(ctx, IR::Op::STORE_PARAM, i);
-        jump pop_loop;
-    lab pop_done;
-    
-    jump syscall ~ Str::Diff(name, "syscall") == 0;
-        //actual call
-        Dyn::Push(
-            ctx.Ctx::Global::CALL_TABLE,
-            IR::Emit(ctx, IR::Op::CALL, name),
-        );
-        jump done;
-
-    lab syscall;
-        IR::Emit(ctx, IR::Op::SYSCALL);
-        jump done;
+	Ast::FnCall::Load(value, ctx);
+	jump done;
 
 lab load_string;
     IR::Emit(ctx, IR::Op::LOAD_STRING, value);
@@ -427,20 +363,7 @@ lab void_subexpr;
     jump done;
 
 lab void_call;
-    put params = value.Ast::Leaf::Call::PARAMS;
-    put i = 0;
-    lab void_call_loop;
-        jump void_call_done ~ i == Dyn::Size(params);
-        put param = Dyn::Ptr(params).i;
-        put i = i + 1;
-
-        Ast::Expr::Void(param);
-        jump void_call_loop;
-    lab void_call_done;
-
-    Dyn::Void(value.Ast::Leaf::Call::PARAMS);
-    Chunk::Void(value.Ast::Leaf::Call::NAME);
-    Chunk::Void(value);
+	Ast::FnCall::Void(value);
     jump done;
 
 lab void_array;
