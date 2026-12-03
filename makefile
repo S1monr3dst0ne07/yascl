@@ -1,14 +1,18 @@
-.PHONY: stage0 stage1 bindings
+.PHONY: bindings verify
 
-stage1: stage0 src/** lib/*
-	./compiler src/main.yap yascl
-	rm compiler
+all: bindings yascl verify
+	
+yascl: src/** lib/**
+	./boot/yascl src/main.yap yascl.out
+	./yascl.out  src/main.yap yascl
+	-rm yascl.out
 
-stage0: bindings src/** lib/*
-	./bootstrap.py src/main.yap
-	fasm build.asm compiler
-	chmod +x compiler
-	rm build.asm
+verify: yascl
+	./yascl src/main.yap self.out > /dev/null
+	@diff self.out yascl \
+		|| (echo "\n  invalid! (BAD BAD BAD)\n"; false) \
+		&& (echo "\n  valid!\n"; true)
+	-rm self.out
 
 bindings:
 	./tools/binding/gen.py

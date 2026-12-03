@@ -9,6 +9,8 @@
     - refactor
     	-use bin/hex literals
 
+    - compile-time strings
+
 	- operator precedence
     - optimization
     - dump IR into file
