@@ -208,6 +208,8 @@ fn IR::PostPatch(ctx, patch_nodes)
 
 fn IR::Asm(ctx)
 {
+	put passing_regs = Config::Regs();
+
     // list of nodes to be patched,
     // during post-assemble
     put patch_nodes  = Dyn::Create();
@@ -364,42 +366,14 @@ lab asm_shl;
     jump loop;
 
 lab asm_load_param;
-    jump loop               ~ arg == 0; // mov rax, rax -> noop
-    jump asm_load_param_rdi ~ arg == 1;
-    jump asm_load_param_rsi ~ arg == 2;
-    jump asm_load_param_rdx ~ arg == 3;
-    jump asm_load_param_r10 ~ arg == 4;
-    jump asm_load_param_r8 ~ arg  == 5;
-    jump asm_load_param_r9 ~ arg  == 6;
-    Error::Error("PANIC: INTERNAL ERROR, DO NOT RUN EXECUTABLE");
-
-    lab asm_load_param_rdi; Enc::Push8(ctx, 72); Enc::Push8(ctx, 137); Enc::Push8(ctx, 248); jump loop;
-    lab asm_load_param_rsi; Enc::Push8(ctx, 72); Enc::Push8(ctx, 137); Enc::Push8(ctx, 240); jump loop;
-    lab asm_load_param_rdx; Enc::Push8(ctx, 72); Enc::Push8(ctx, 137); Enc::Push8(ctx, 208); jump loop;
-    lab asm_load_param_r10; Enc::Push8(ctx, 76); Enc::Push8(ctx, 137); Enc::Push8(ctx, 208); jump loop;
-    lab asm_load_param_r8 ; Enc::Push8(ctx, 76); Enc::Push8(ctx, 137); Enc::Push8(ctx, 192); jump loop;
-    lab asm_load_param_r9 ; Enc::Push8(ctx, 76); Enc::Push8(ctx, 137); Enc::Push8(ctx, 200); jump loop;
+	put passing_reg  = passing_regs.arg;
+	Enc::MOV_RM64_R64(ctx, Enc::Regs::RAX, passing_reg, Enc::Mode::NORMAL);
+	jump loop;
 
 lab asm_store_param;
-    jump asm_store_param_rax ~ arg == 0;
-    jump asm_store_param_rdi ~ arg == 1;
-    jump asm_store_param_rsi ~ arg == 2;
-    jump asm_store_param_rdx ~ arg == 3;
-
-    Enc::Push8(ctx, 65);
-    jump asm_store_param_r10 ~ arg == 4;
-    jump asm_store_param_r8 ~ arg  == 5;
-    jump asm_store_param_r9 ~ arg  == 6;
-    Error::Error("PANIC: INTERNAL ERROR, DO NOT RUN EXECUTABLE");
-
-    lab asm_store_param_rax; Enc::Push8(ctx, 88); jump loop;
-    lab asm_store_param_rdi; Enc::Push8(ctx, 95); jump loop;
-    lab asm_store_param_rsi; Enc::Push8(ctx, 94); jump loop;
-    lab asm_store_param_rdx; Enc::Push8(ctx, 90); jump loop;
-
-    lab asm_store_param_r10; Enc::Push8(ctx, 90); jump loop;
-    lab asm_store_param_r8 ; Enc::Push8(ctx, 88); jump loop;
-    lab asm_store_param_r9 ; Enc::Push8(ctx, 89); jump loop;
+	put passing_reg  = passing_regs.arg;
+	Enc::MOV_RM64_R64(ctx, passing_reg, Enc::Regs::RAX, Enc::Mode::NORMAL);
+	jump loop;
 
 lab asm_indirect_store;
     Enc::REXW(ctx);

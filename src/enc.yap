@@ -49,8 +49,8 @@ fn Enc::Patch64(ctx, addr, value) { Enc::PatchDyn(ctx, addr, value, 8); }
 
 seq Enc::Regs
 {
-	RAX = 0, RCX, RDX, RBX, RSP, RBP, RSI, RDI,
-	R8  = 0, R9 , R10, R11, R12, R13, R14, R15,
+	RAX, RCX, RDX, RBX, RSP, RBP, RSI, RDI,
+	R8 , R9 , R10, R11, R12, R13, R14, R15,
 }
 seq Enc::Mode
 {
@@ -68,17 +68,29 @@ fn Enc::OPERAND_SELECTOR_BYTE(ctx, setting, reg_a, reg_b)
 {
 	// MODRM and SIB use the same encoding scheme.
 	// i have christen it the operand selector byte 
+
+	put reg_a = reg_a & 0b111;
+	put reg_b = reg_b & 0b111;
+
 	put byte = (setting << 6) | (reg_a << 3) | reg_b;
 	Enc::Push8(ctx, byte);
 }
 
 fn Enc::MODRM(ctx, mod, rm, reg) { Enc::OPERAND_SELECTOR_BYTE(ctx, mod, reg, rm); }
 fn Enc::SIB  (ctx, s  , i , b  ) { Enc::OPERAND_SELECTOR_BYTE(ctx, s  , i  , b ); }
+fn Enc::REX  (ctx, w, r, x, b) 
+{
+	Enc::Push8(ctx, 
+		0x40 
+		| ((w & 1) << 3)
+		| ((r & 1) << 2)
+		| ((x & 1) << 1)
+		| ((b & 1)     )
+	); 
+}
 
-
-
-
-
+// REX.W is by far the most common register extend prefix.
+// that's why it gets its own function.
 fn Enc::REXW(ctx) { Enc::Push8(ctx, 0x48); }
 
 fn Enc::MOV_R64_IMM64(ctx, reg, imm)
@@ -90,21 +102,22 @@ fn Enc::MOV_R64_IMM64(ctx, reg, imm)
 
 fn Enc::MOV_R64_RM64(ctx, dst, src, mod)
 {
-	Enc::REXW (ctx);
+	Enc::REX  (ctx, 1, dst >> 3, 0, src >> 3);
 	Enc::Push8(ctx, 0x8b);
 	Enc::MODRM(ctx, mod, src, dst);
 }
+fn Enc::MOV_RM64_R64(ctx, dst, src, mod)
+{
+	Enc::REX  (ctx, 1, src >> 3, 0, dst >> 3);
+	Enc::Push8(ctx, 0x89);
+	Enc::MODRM(ctx, mod, dst, src);
+}
+
 fn Enc::LEA_R64_RM64(ctx, dst, src, mod)
 {
 	Enc::REXW (ctx);
 	Enc::Push8(ctx, 0x8d);
 	Enc::MODRM(ctx, mod, src, dst);
-}
-fn Enc::MOV_RM64_R64(ctx, dst, src, mod)
-{
-	Enc::REXW (ctx);
-	Enc::Push8(ctx, 0x89);
-	Enc::MODRM(ctx, mod, dst, src);
 }
 
 
