@@ -245,3 +245,97 @@ fn Enc::SYSCALL(ctx)
 }
 
 
+
+
+
+//               --- WARNING ---
+// nasty SSE2 vector instruction from here on out.
+
+fn Enc::MOVQ_XMM_RM64_NORMAL(ctx, xmm, reg)
+{
+	Enc::Push8(ctx, 0x66); // mandatory vector prefix
+	Enc::REXW (ctx);
+	Enc::Push8(ctx, 0x0f);
+	Enc::Push8(ctx, 0x6e);
+	Enc::MODRM(ctx, Enc::Mode::NORMAL, reg, xmm);
+}
+fn Enc::MOVQ_RM64_XMM_NORMAL(ctx, reg, xmm)
+{
+	Enc::Push8(ctx, 0x66); // mandatory vector prefix
+	Enc::REXW (ctx);
+	Enc::Push8(ctx, 0x0f);
+	Enc::Push8(ctx, 0x7e);
+	Enc::MODRM(ctx, Enc::Mode::NORMAL, reg, xmm);
+}
+
+seq Enc::FLOAT_OP
+{
+	ADD = 0x58, SUB = 0x5c,
+	MUL = 0x59, DIV = 0x5e,
+}
+fn Enc::FLOAT_OP_XMM_XMM_NORMAL(ctx, op, a, b)
+{
+	Enc::Push8(ctx, 0xf2);
+	Enc::Push8(ctx, 0x0f);
+	Enc::Push8(ctx, op  );
+	Enc::MODRM(ctx, Enc::Mode::NORMAL, b, a);
+}
+
+seq Enc::CMPSD { LT = 0x1, GT = 0x6 }
+fn Enc::CMPLTSD_NORMAL(ctx)
+{
+	Enc::FLOAT_OP_XMM_XMM_NORMAL(ctx, 0xc2, 0, 1);
+	Enc::Push8                  (ctx, Enc::CMPSD::LT);
+}
+fn Enc::CMPGTSD_NORMAL(ctx)
+{
+	Enc::FLOAT_OP_XMM_XMM_NORMAL(ctx, 0xc2, 0, 1);
+	Enc::Push8                  (ctx, Enc::CMPSD::GT);
+}
+
+
+fn Enc::MOD_NORMAL(ctx)
+{
+	// this is, unfortunately, rather complicated because 
+	// SSE2 doesn't have a native floating point modulo.
+	// this code right here, is probably the most,
+	// niche and complicated in the entire compiler.
+	//   a ~% b = a - (trunc(a / b) * b);
+
+    //   0: 66 0f 28 d0        movapd xmm2,xmm0
+    //   4: f2 0f 5e d1        divsd  xmm2,xmm1
+    //   8: 66 0f 3a 0b d2 03  roundsd xmm2,xmm2, _MM_FROUND_TO_ZERO
+    //   e: f2 0f 59 d1        mulsd  xmm2,xmm1
+    //  12: f2 0f 5c c2        subsd  xmm0,xmm2
+    //   (_MM_FROUND_TO_ZERO = 0x03)
+
+    Enc::Push8(ctx, 0x66);
+    Enc::Push8(ctx, 0x0f);
+    Enc::Push8(ctx, 0x28);
+    Enc::Push8(ctx, 0xd0);
+
+    Enc::Push8(ctx, 0xf2);
+    Enc::Push8(ctx, 0x0f);
+    Enc::Push8(ctx, 0x5e);
+    Enc::Push8(ctx, 0xd1);
+
+    Enc::Push8(ctx, 0x66);
+    Enc::Push8(ctx, 0x0f);
+    Enc::Push8(ctx, 0x3a);
+    Enc::Push8(ctx, 0x0b);
+    Enc::Push8(ctx, 0xd2);
+    Enc::Push8(ctx, 0x03);
+
+    Enc::Push8(ctx, 0xf2);
+    Enc::Push8(ctx, 0x0f);
+    Enc::Push8(ctx, 0x59);
+    Enc::Push8(ctx, 0xd1);
+
+    Enc::Push8(ctx, 0xf2);
+    Enc::Push8(ctx, 0x0f);
+    Enc::Push8(ctx, 0x5c);
+    Enc::Push8(ctx, 0xc2);
+}
+
+
+

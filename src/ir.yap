@@ -65,13 +65,15 @@ seq IR::Op
 
 seq IR::FloatOp
 {
+	// don't change the order of these, please.
+	// IR::AsmFloat relies on the order.
 	ADD,
 	SUB,
 	MUL,
 	DIV,
-	MOD,
 	LESSER,
 	GREATER,
+	MOD,
 }
 
 
@@ -352,7 +354,7 @@ lab asm_div;
 lab asm_mod; 
 	Enc::ARITH_RM64_R64_NORMAL(ctx, Enc::ARITH::XOR, Enc::Regs::RDX, Enc::Regs::RDX);
 	Enc::DIV(ctx, Enc::Regs::RBX);
-	Enc::MOV_RM64_R64(ctx, Enc::Regs::RDX, Enc::Regs::RDX, Enc::Mode::NORMAL);
+	Enc::MOV_RM64_R64(ctx, Enc::Regs::RAX, Enc::Regs::RDX, Enc::Mode::NORMAL);
     jump loop;
 
 
@@ -415,108 +417,33 @@ fn IR::AsmFloat(ctx, iter)
 	// warning! nasty SSE2 stuff ahead.
     put arg = iter.IR::Node::ARG;
 
-	// mov xmm0, rax
-	Enc::Push8(ctx, 102); 
-	Enc::REXW(ctx);
-	Enc::Push8(ctx, 15);
-	Enc::Push8(ctx, 110);
-	Enc::Push8(ctx, 192);
+	Enc::MOVQ_XMM_RM64_NORMAL(ctx, 0, Enc::Regs::RAX);
+	Enc::MOVQ_XMM_RM64_NORMAL(ctx, 1, Enc::Regs::RBX);
 
-	// mov xmm1, rbx
-	Enc::Push8(ctx, 102); 
-	Enc::REXW(ctx);
-	Enc::Push8(ctx, 15);
-	Enc::Push8(ctx, 110);
-	Enc::Push8(ctx, 203);
+	jump asm_lesser  ~ arg == IR::FloatOp::LESSER;
+	jump asm_greater ~ arg == IR::FloatOp::GREATER;
+	jump asm_mod     ~ arg == IR::FloatOp::MOD;
 
-	// modulo does not use the common operation prefix,
-	// because it is composed from multiple instructions.
-	jump asm_mod ~ arg == IR::FloatOp::MOD;
+		Enc::FLOAT_OP_XMM_XMM_NORMAL(ctx, [
+			Enc::FLOAT_OP::ADD,
+			Enc::FLOAT_OP::SUB,
+			Enc::FLOAT_OP::MUL,
+			Enc::FLOAT_OP::DIV,
+		].arg, 0, 1);
+	jump done;
 
-	// common prefix for operations
-	Enc::Push8(ctx, 242);
-	Enc::Push8(ctx, 15);
-
-	jump asm_add ~ arg == IR::FloatOp::ADD;
-	jump asm_sub ~ arg == IR::FloatOp::SUB;
-	jump asm_mul ~ arg == IR::FloatOp::MUL;
-	jump asm_div ~ arg == IR::FloatOp::DIV;
-	jump asm_cmp ~ arg == IR::FloatOp::LESSER;
-	jump asm_cmp ~ arg == IR::FloatOp::GREATER;
-
-	lab asm_add; Enc::Push8(ctx,  88); jump done; // addsd xmm0, xmm1
-	lab asm_sub; Enc::Push8(ctx,  92); jump done; // subsd xmm0, xmm1
-	lab asm_mul; Enc::Push8(ctx,  89); jump done; // mulsd xmm0, xmm1
-	lab asm_div; Enc::Push8(ctx,  94); jump done; // divsd xmm0, xmm1
-	lab asm_cmp; Enc::Push8(ctx, 194); jump done; // cmpsd xmm0, xmm1, op
-
+	lab asm_lesser;
+		Enc::CMPLTSD_NORMAL(ctx);
+		jump done;
+	lab asm_greater;
+		Enc::CMPGTSD_NORMAL(ctx);
+		jump done;
 	lab asm_mod;
-		// this is, unfortunately, rather complicated.
-		// this code right here, is probably the most,
-		// niche and complicated in the entire compiler.
-		//   a ~% b = a - (trunc(a / b) * b);
+		Enc::MOD_NORMAL(ctx);
+		jump done;
 
-        //   0: 66 0f 28 d0        movapd xmm2,xmm0
-        //   4: f2 0f 5e d1        divsd  xmm2,xmm1
-        //   8: 66 0f 3a 0b d2 03  roundsd xmm2,xmm2, _MM_FROUND_TO_ZERO
-        //   e: f2 0f 59 d1        mulsd  xmm2,xmm1
-        //  12: f2 0f 5c c2        subsd  xmm0,xmm2
-        //   (_MM_FROUND_TO_ZERO = 0x03)
-
-        Enc::Push8(ctx, 102); // 0x66
-        Enc::Push8(ctx, 15);  // 0x0f
-        Enc::Push8(ctx, 40);  // 0x28
-        Enc::Push8(ctx, 208); // 0xd0
-
-        Enc::Push8(ctx, 242); // 0xf2
-        Enc::Push8(ctx, 15);  // 0x0f
-        Enc::Push8(ctx, 94);  // 0x53
-        Enc::Push8(ctx, 209); // 0xd1
-
-        Enc::Push8(ctx, 102); // 0x66
-        Enc::Push8(ctx, 15);  // 0x0f
-        Enc::Push8(ctx, 58);  // 0x3a
-        Enc::Push8(ctx, 11);  // 0x0b
-        Enc::Push8(ctx, 210); // 0xd2
-        Enc::Push8(ctx, 03);  // 0x03
-
-        Enc::Push8(ctx, 242); // 0xf2
-        Enc::Push8(ctx, 15);  // 0x0f
-        Enc::Push8(ctx, 89);  // 0x59
-        Enc::Push8(ctx, 209); // 0xd1
-
-        Enc::Push8(ctx, 242); // 0xf2
-        Enc::Push8(ctx, 15);  // 0x0f
-        Enc::Push8(ctx, 92);  // 0x5c
-        Enc::Push8(ctx, 194); // 0x0f
-
-		jump skip_suffixing;
-
-	lab done;
-
-	// common ModRM: 0xc1
-	//  addr=2 -> direct
-	//  reg=0, r/m=1
-	Enc::Push8(ctx, 193);
-
-	// operator suffix for compare 
-	jump op_lt ~ arg == IR::FloatOp::LESSER;
-	jump op_gt ~ arg == IR::FloatOp::GREATER;
-	jump op_done;
-
-	// https://www.felixcloutier.com/x86/cmpsd
-	lab op_lt; Enc::Push8(ctx, 1);  jump op_done;
-	lab op_gt; Enc::Push8(ctx, 14); jump op_done;
-	lab op_done;
-
-lab skip_suffixing;
-
-	// mov rax, xmm0
-	Enc::Push8(ctx, 102); 
-	Enc::REXW(ctx);
-	Enc::Push8(ctx, 15);
-	Enc::Push8(ctx, 126);
-	Enc::Push8(ctx, 192);
+lab done;
+	Enc::MOVQ_RM64_XMM_NORMAL(ctx, Enc::Regs::RAX, 0);
 }
 
 
