@@ -165,7 +165,7 @@ fn Enc::ARITH_RM64_R64_NORMAL(ctx, op, rm, reg)
 	Enc::MODRM(ctx, Enc::Mode::NORMAL, rm, reg);
 }
 
-fn Enc::ARITH_COMMON(ctx, op)
+fn Enc::ArithCommon(ctx, op)
 {
 	// common arithmetic operation
 	// op rax, rbx
@@ -176,7 +176,50 @@ fn Enc::ARITH_COMMON(ctx, op)
 	);
 }
 
+seq Enc::SETCC
+{
+	EQ = 0x94, NQ = 0x95,
+	LT = 0x92, GT = 0x97,
+}
+
+fn Enc::CompareCommon(ctx, cc)
+{
+	// cmp rax, rbx
+	// set<cc> cl
+	// movzx rax, cl
+
+	Enc::REXW (ctx); Enc::Push8(ctx, 0x39);
+	Enc::MODRM(ctx, Enc::Mode::NORMAL, Enc::Regs::RAX, Enc::Regs::RBX);
+
+	Enc::Push8(ctx, 0xf);
+	Enc::Push8(ctx, cc);
+	Enc::MODRM(ctx, Enc::Mode::NORMAL, Enc::Regs::RCX, 0);
+
+	Enc::REXW (ctx); Enc::Push8(ctx, 0xf); Enc::Push8(ctx, 0xb6);
+	Enc::MODRM(ctx, Enc::Mode::NORMAL, Enc::Regs::RCX, Enc::Regs::RAX);
+}
 
 
+fn Enc::MUL(ctx, reg)
+{
+	Enc::REXW (ctx);
+	Enc::Push8(ctx, 0xf7);
+	Enc::MODRM(ctx, Enc::Mode::NORMAL, reg, 4);
+}
+fn Enc::DIV(ctx, reg)
+{
+	Enc::REXW (ctx);
+	Enc::Push8(ctx, 0xf7);
+	Enc::MODRM(ctx, Enc::Mode::NORMAL, reg, 6);
+}
+
+
+seq Enc::SHIFT { SHR = 0x5, SHL = 0x4 }
+fn Enc::SHIFT(ctx, reg, op)
+{
+	Enc::REXW (ctx);
+	Enc::Push8(ctx, 0xd3);
+	Enc::MODRM(ctx, Enc::Mode::NORMAL, reg, op);
+}
 
 

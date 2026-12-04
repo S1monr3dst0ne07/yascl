@@ -127,26 +127,6 @@ fn IR::Void(ctx)
 	Dyn::Void(ctx.Ctx::Global::OUTPUT);
 }
 
-fn IR::PushCompare(ctx, cond)
-{
-    // cmp rax, rbx
-    Enc::REXW(ctx);
-    Enc::Push8(ctx, 57);
-    Enc::Push8(ctx, 216);
-
-    // setcc cl
-    Enc::Push8(ctx, 15); // 0xf -> setcc
-    Enc::Push8(ctx, cond);
-    Enc::Push8(ctx, 193); // 0xc1 -> cl
-
-    // movzx rax, cl
-    Enc::REXW(ctx);
-    Enc::Push8(ctx, 15);  // 0xf -> movzx
-    Enc::Push8(ctx, 182); // 0xb6 -> movzbq
-    Enc::Push8(ctx, 193); // 0xc1 -> cl
-
-}
-
 fn IR::PostStatic(ctx, static_nodes)
     // static patches are keeped separate.
     // they are computed last which allows
@@ -342,11 +322,11 @@ lab asm_jnz;
     Dyn::Push(patch_nodes, iter);
     jump loop;
 
-lab asm_add; Enc::ARITH_COMMON(ctx, Enc::ARITH::ADD); jump loop;
-lab asm_sub; Enc::ARITH_COMMON(ctx, Enc::ARITH::SUB); jump loop;
-lab asm_and; Enc::ARITH_COMMON(ctx, Enc::ARITH::AND); jump loop;
-lab asm_or ; Enc::ARITH_COMMON(ctx, Enc::ARITH::OR ); jump loop;
-lab asm_xor; Enc::ARITH_COMMON(ctx, Enc::ARITH::XOR); jump loop;
+lab asm_add; Enc::ArithCommon(ctx, Enc::ARITH::ADD); jump loop;
+lab asm_sub; Enc::ArithCommon(ctx, Enc::ARITH::SUB); jump loop;
+lab asm_and; Enc::ArithCommon(ctx, Enc::ARITH::AND); jump loop;
+lab asm_or ; Enc::ArithCommon(ctx, Enc::ARITH::OR ); jump loop;
+lab asm_xor; Enc::ArithCommon(ctx, Enc::ARITH::XOR); jump loop;
     
 lab asm_dot;
 	Enc::MOV_R64_RM64(ctx, Enc::Regs::RAX, Enc::Regs::RSP, Enc::Mode::INDIR);
@@ -357,32 +337,30 @@ lab asm_double_dot;
 	Enc::SIB         (ctx, 0b11, Enc::Regs::RBX, Enc::Regs::RAX);
     jump loop;
 
-lab asm_equal;     IR::PushCompare(ctx, 148); jump loop;
-lab asm_not_equal; IR::PushCompare(ctx, 149); jump loop;
-lab asm_lesser;    IR::PushCompare(ctx, 146); jump loop;
-lab asm_greater;   IR::PushCompare(ctx, 151); jump loop;
+lab asm_equal;     Enc::CompareCommon(ctx, Enc::SETCC::EQ); jump loop;
+lab asm_not_equal; Enc::CompareCommon(ctx, Enc::SETCC::NQ); jump loop;
+lab asm_lesser;    Enc::CompareCommon(ctx, Enc::SETCC::LT); jump loop;
+lab asm_greater;   Enc::CompareCommon(ctx, Enc::SETCC::GT); jump loop;
 
-lab asm_mul; 
-    Enc::REXW(ctx); Enc::Push8(ctx, 247); Enc::Push8(ctx, 227); // mul rbx
-    jump loop;
+lab asm_mul; Enc::MUL(ctx, Enc::Regs::RBX); jump loop;
 lab asm_div; 
-    Enc::REXW(ctx); Enc::Push8(ctx, 49);  Enc::Push8(ctx, 210); // xor rdx, rdx
-    Enc::REXW(ctx); Enc::Push8(ctx, 247); Enc::Push8(ctx, 243); // div rbx
-    jump loop;
+	Enc::ARITH_RM64_R64_NORMAL(ctx, Enc::ARITH::XOR, Enc::Regs::RDX, Enc::Regs::RDX);
+	Enc::DIV(ctx, Enc::Regs::RBX);
+	jump loop;
 lab asm_mod; 
-    Enc::REXW(ctx); Enc::Push8(ctx, 49);  Enc::Push8(ctx, 210); // xor rdx, rdx
-    Enc::REXW(ctx); Enc::Push8(ctx, 247); Enc::Push8(ctx, 243); // div rbx
-    Enc::REXW(ctx); Enc::Push8(ctx, 137); Enc::Push8(ctx, 208); // mov rax, rdx
+	Enc::ARITH_RM64_R64_NORMAL(ctx, Enc::ARITH::XOR, Enc::Regs::RDX, Enc::Regs::RDX);
+	Enc::DIV(ctx, Enc::Regs::RBX);
+	Enc::MOV_RM64_R64(ctx, Enc::Regs::RDX, Enc::Regs::RDX, Enc::Mode::NORMAL);
     jump loop;
 
 
-lab asm_shr; 
-    Enc::REXW(ctx); Enc::Push8(ctx, 137); Enc::Push8(ctx, 217); // mov rcx, rbx
-    Enc::REXW(ctx); Enc::Push8(ctx, 211); Enc::Push8(ctx, 232); // shr rax, cl
+lab asm_shr;
+	Enc::MOV_RM64_R64(ctx, Enc::Regs::RCX, Enc::Regs::RBX, Enc::Mode::NORMAL);
+	Enc::SHIFT       (ctx, Enc::Regs::RAX, Enc::SHIFT::SHR);
     jump loop;
 lab asm_shl;
-    Enc::REXW(ctx); Enc::Push8(ctx, 137); Enc::Push8(ctx, 217); // mov rcx, rbx
-    Enc::REXW(ctx); Enc::Push8(ctx, 211); Enc::Push8(ctx, 224); // shl rax, cl
+	Enc::MOV_RM64_R64(ctx, Enc::Regs::RCX, Enc::Regs::RBX, Enc::Mode::NORMAL);
+	Enc::SHIFT       (ctx, Enc::Regs::RAX, Enc::SHIFT::SHL);
     jump loop;
 
 lab asm_load_param;
