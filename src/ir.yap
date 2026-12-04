@@ -376,37 +376,24 @@ lab asm_store_param;
 	jump loop;
 
 lab asm_indirect_store;
-    Enc::REXW(ctx);
-    Enc::Push8(ctx, 137);
-    Enc::Push8(ctx, 24);
+	Enc::MOV_RM64_R64(ctx, Enc::Regs::RAX, Enc::Regs::RBX, Enc::Mode::INDIR);
     jump loop;
 lab asm_offset_store;
-    Enc::REXW(ctx);
-    Enc::Push8(ctx, 137); // mov m, r
-    Enc::Push8(ctx, 131); // ModR/M 0x83 -> [EBX + disp32]
-    Enc::Push32(ctx, arg);
+	Enc::MOV_RM64_R64(ctx, Enc::Regs::RBX, Enc::Regs::RAX, Enc::Mode::DISP32);
+    Enc::Disp32(ctx, arg);
     jump loop;
 
 lab asm_syscall;
-    Enc::Push8(ctx, 15);
-    Enc::Push8(ctx, 5);
+	Enc::SYSCALL(ctx);
     jump loop;
 
 lab asm_load_string;
-    Enc::REXW(ctx);
-    Enc::Push8(ctx, 184);
-    put iter.IR::Node::ADDR = Enc::Addr(ctx);
-    Enc::Push64(ctx, 0);
-
+    put iter.IR::Node::ADDR = Enc::MOV_R64_IMM64(ctx, Enc::Regs::RAX, 0);
     Dyn::Push(patch_nodes, iter);
     jump loop;
 
 lab asm_load_static;
-    Enc::REXW(ctx);
-    Enc::Push8(ctx, 184);
-    put iter.IR::Node::ADDR = Enc::Addr(ctx);
-    Enc::Push64(ctx, 0);
-
+    put iter.IR::Node::ADDR = Enc::MOV_R64_IMM64(ctx, Enc::Regs::RAX, 0);
     Dyn::Push(static_nodes, iter);
     jump loop;
 

@@ -97,7 +97,9 @@ fn Enc::MOV_R64_IMM64(ctx, reg, imm)
 {
 	Enc::REXW  (ctx);
 	Enc::Push8 (ctx, 0xb8 + reg);
+	put patch = Enc::Addr(ctx);
 	Enc::Push64(ctx, imm);
+	return patch;
 }
 
 fn Enc::MOV_R64_RM64(ctx, dst, src, mod)
@@ -233,6 +235,13 @@ fn Enc::SHIFT(ctx, reg, op)
 	Enc::REXW (ctx);
 	Enc::Push8(ctx, 0xd3);
 	Enc::MODRM(ctx, Enc::Mode::NORMAL, reg, op);
+}
+
+
+fn Enc::SYSCALL(ctx)
+{
+	Enc::Push8(ctx, 0xf);
+	Enc::Push8(ctx, 0x5);
 }
 
 
