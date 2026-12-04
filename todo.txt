@@ -7,8 +7,9 @@
 
     - fast heap -> fix memory leaks
 
-    -next cycle
-    	-unary minus
+    - next cycle
+    	- unary minus
+    	- proper float constants
 
 		- operator precedence
 	    - optimization
