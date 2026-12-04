@@ -1,16 +1,9 @@
 
 - compiler
 	- refactor backend
-    - untangle encodings from backend
-
 	- factor out keywords into `config.yap`
-    - fix bootstrap compiler
-
-    - refactor
-    	-use bin/hex literals /
 
     - compile-time strings
-
 
     - fast heap -> fix memory leaks
 

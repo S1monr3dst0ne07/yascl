@@ -21,5 +21,8 @@ verify: yascl
 	-rm a.out
 	-rm b.out
 
+time:
+	bash -c 'time ./yascl src/main.yap /tmp/a.out'
+
 bindings:
 	./tools/binding/gen.py

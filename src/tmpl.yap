@@ -83,26 +83,23 @@ fn Tmpl::Header(ctx)
     // (https://web.archive.org/web/20160706074221/http://www.x86-64.org/documentation/abi.pdf)
 
     // mov rax, [rsp]
-    // mov rdi, [rsp+8]
-    Enc::Push8(ctx, 72); Enc::Push8(ctx, 139); Enc::Push8(ctx,   4); Enc::Push8(ctx, 36);
-    Enc::Push8(ctx, 72); Enc::Push8(ctx, 141); Enc::Push8(ctx, 124); Enc::Push8(ctx, 36); Enc::Push8(ctx, 8);
+    // lea rdi, [rsp+8]
+    Enc::MOV_R64_RM64(ctx, Enc::Regs::RAX, Enc::Regs::RSP, Enc::Mode::INDIR);
+    Enc::SIB(ctx, 1, Enc::Regs::RSP, Enc::Regs::RSP);
+    Enc::LEA_R64_RM64(ctx, Enc::Regs::RDI, Enc::Regs::RSP, Enc::Mode::DISP8);
+    Enc::SIB(ctx, 1, Enc::Regs::RSP, Enc::Regs::RSP); 
+    Enc::Push8(ctx, 8);
 
-    // mov rbx, main (needs to be patched)
-    Enc::REXW(ctx);
-    Enc::Push8(ctx, 187); // B8 + 3 (3 -> rbx)
-    put ctx.Ctx::Global::PATCH_MAIN = Enc::Addr(ctx);
-    Enc::Push64(ctx, 0);
-    // call *rbx
-    Enc::Push8(ctx, 255);
-    Enc::Push8(ctx, 211);
+    // call main
+    put ctx.Ctx::Global::PATCH_MAIN = 
+    	Enc::CALL_REL32(ctx, 0);
 
     // mov rdi, rax
     // mov rax, 60
     // syscall
-    Enc::REXW(ctx); Enc::Push8(ctx, 137); Enc::Push8(ctx, 199);
-    Enc::REXW(ctx); Enc::Push8(ctx, 199); Enc::Push8(ctx, 192); Enc::Push32(ctx, 60);
-    Enc::Push8(ctx, 15); Enc::Push8(ctx, 5);
-
+    Enc::MOV_R64_RM64 (ctx, Enc::Regs::RDI, Enc::Regs::RAX, Enc::Mode::NORMAL);
+    Enc::MOV_R64_IMM64(ctx, Enc::Regs::RAX, 60);
+    Enc::SYSCALL      (ctx);
 }
 
 
@@ -116,8 +113,10 @@ fn Tmpl::Finalize(ctx)
     Enc::Patch64(ctx, ctx.Ctx::Global::PATCH_FILE_SIZE, file_size);
     Enc::Patch64(ctx, ctx.Ctx::Global::PATCH_MEM_SIZE,  mem_size);
 
-    put main_node = HT::Get(ctx.Ctx::Global::DEF_TABLE, "main");
-    put main_addr = main_node.IR::Node::ADDR; // must be REF node.
-    Enc::Patch64(ctx, ctx.Ctx::Global::PATCH_MAIN, main_addr);
+    put main_node  = HT::Get(ctx.Ctx::Global::DEF_TABLE, "main");
+    put main_addr  = main_node.IR::Node::ADDR;
+    put main_patch = ctx.Ctx::Global::PATCH_MAIN;
+    put offset     = (main_addr - main_patch) - 4;
+    Enc::Patch32(ctx, main_patch, offset);
 }
 
