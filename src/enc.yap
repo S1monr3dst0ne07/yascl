@@ -64,11 +64,20 @@ seq Enc::Mode
 // are purely semantic.
 fn Enc::Disp32(ctx, value) { Enc::Push32(ctx, value); }
 
-fn Enc::MODRM(ctx, mod, rm, reg)
+fn Enc::OPERAND_SELECTOR_BYTE(ctx, setting, reg_a, reg_b)
 {
-	put byte = (mod << 6) | (reg << 3) | rm;
+	// MODRM and SIB use the same encoding scheme.
+	// i have christen it the operand selector byte 
+	put byte = (setting << 6) | (reg_a << 3) | reg_b;
 	Enc::Push8(ctx, byte);
 }
+
+fn Enc::MODRM(ctx, mod, rm, reg) { Enc::OPERAND_SELECTOR_BYTE(ctx, mod, reg, rm); }
+fn Enc::SIB  (ctx, s  , i , b  ) { Enc::OPERAND_SELECTOR_BYTE(ctx, s  , i  , b ); }
+
+
+
+
 
 fn Enc::REXW(ctx) { Enc::Push8(ctx, 0x48); }
 
@@ -85,12 +94,19 @@ fn Enc::MOV_R64_RM64(ctx, dst, src, mod)
 	Enc::Push8(ctx, 0x8b);
 	Enc::MODRM(ctx, mod, src, dst);
 }
+fn Enc::LEA_R64_RM64(ctx, dst, src, mod)
+{
+	Enc::REXW (ctx);
+	Enc::Push8(ctx, 0x8d);
+	Enc::MODRM(ctx, mod, src, dst);
+}
 fn Enc::MOV_RM64_R64(ctx, dst, src, mod)
 {
 	Enc::REXW (ctx);
 	Enc::Push8(ctx, 0x89);
 	Enc::MODRM(ctx, mod, dst, src);
 }
+
 
 fn Enc::SUB_RM64_IMM32(ctx, reg, imm)
 {
@@ -115,9 +131,52 @@ fn Enc::FCRT_OP_REL32(ctx, op, rel32)
 	Enc::Push32(ctx, rel32);
 	return patch;
 }
-
-
 fn Enc::CALL_REL32(ctx, rel32) { return Enc::FCRT_OP_REL32(ctx, 0xe8, rel32); }
 fn Enc::JUMP_REL32(ctx, rel32) { return Enc::FCRT_OP_REL32(ctx, 0xe9, rel32); }
+
+seq Enc::JCC { JNZ = 0x85, }
+fn  Enc::JCC_REL32(ctx, rel32, cc)
+{
+	Enc::Push8(ctx, 0x0f);
+	Enc::Push8(ctx, cc);
+	put patch = Enc::Addr(ctx);
+	Enc::Push32(ctx, rel32);
+	return patch;
+}
+
+fn Enc::TEST_RM64_R64(ctx, rm, reg, mod)
+{
+	Enc::REXW (ctx);
+	Enc::Push8(ctx, 0x85);
+	Enc::MODRM(ctx, mod, rm, reg);
+}
+
+
+seq Enc::ARITH { 
+	ADD = 0x01, SUB = 0x29, 
+	AND = 0x21, OR  = 0x09,
+	XOR = 0x31,
+}
+
+fn Enc::ARITH_RM64_R64_NORMAL(ctx, op, rm, reg)
+{
+	Enc::REXW (ctx);
+	Enc::Push8(ctx, op);
+	Enc::MODRM(ctx, Enc::Mode::NORMAL, rm, reg);
+}
+
+fn Enc::ARITH_COMMON(ctx, op)
+{
+	// common arithmetic operation
+	// op rax, rbx
+	Enc::ARITH_RM64_R64_NORMAL(
+		ctx, op,
+		Enc::Regs::RAX,
+		Enc::Regs::RBX,
+	);
+}
+
+
+
 
 

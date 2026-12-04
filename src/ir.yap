@@ -337,32 +337,24 @@ lab asm_jmp;
     jump loop;
 
 lab asm_jnz;
-    // test rax, rax
-    Enc::REXW(ctx);
-    Enc::Push8(ctx, 133);
-    Enc::Push8(ctx, 192);
-
-    Enc::Push8(ctx, 15);
-    Enc::Push8(ctx, 133);
-    put iter.IR::Node::ADDR = Enc::Addr(ctx);
-    Enc::Push32(ctx, 0); //rel32
+	Enc::TEST_RM64_R64(ctx, Enc::Regs::RAX, Enc::Regs::RAX, Enc::Mode::NORMAL);
+    put iter.IR::Node::ADDR = Enc::JCC_REL32(ctx, 0, Enc::JCC::JNZ);
     Dyn::Push(patch_nodes, iter);
     jump loop;
+
+lab asm_add; Enc::ARITH_COMMON(ctx, Enc::ARITH::ADD); jump loop;
+lab asm_sub; Enc::ARITH_COMMON(ctx, Enc::ARITH::SUB); jump loop;
+lab asm_and; Enc::ARITH_COMMON(ctx, Enc::ARITH::AND); jump loop;
+lab asm_or ; Enc::ARITH_COMMON(ctx, Enc::ARITH::OR ); jump loop;
+lab asm_xor; Enc::ARITH_COMMON(ctx, Enc::ARITH::XOR); jump loop;
     
-    
-lab asm_add; Enc::REXW(ctx); Enc::Push8(ctx, 1);  Enc::Push8(ctx, 216); jump loop;
-lab asm_sub; Enc::REXW(ctx); Enc::Push8(ctx, 41); Enc::Push8(ctx, 216); jump loop;
 lab asm_dot;
-    Enc::REXW(ctx);
-    Enc::Push8(ctx, 139);
-    Enc::Push8(ctx, 4);
-    Enc::Push8(ctx, 216);
+	Enc::MOV_R64_RM64(ctx, Enc::Regs::RAX, Enc::Regs::RSP, Enc::Mode::INDIR);
+	Enc::SIB         (ctx, 0b11, Enc::Regs::RBX, Enc::Regs::RAX);
     jump loop;
 lab asm_double_dot;
-    Enc::REXW(ctx);
-    Enc::Push8(ctx, 141);
-    Enc::Push8(ctx, 4);
-    Enc::Push8(ctx, 216);
+	Enc::LEA_R64_RM64(ctx, Enc::Regs::RAX, Enc::Regs::RSP, Enc::Mode::INDIR);
+	Enc::SIB         (ctx, 0b11, Enc::Regs::RBX, Enc::Regs::RAX);
     jump loop;
 
 lab asm_equal;     IR::PushCompare(ctx, 148); jump loop;
@@ -383,9 +375,6 @@ lab asm_mod;
     Enc::REXW(ctx); Enc::Push8(ctx, 137); Enc::Push8(ctx, 208); // mov rax, rdx
     jump loop;
 
-lab asm_and; Enc::REXW(ctx); Enc::Push8(ctx, 33); Enc::Push8(ctx, 216); jump loop;
-lab asm_or ; Enc::REXW(ctx); Enc::Push8(ctx,  9); Enc::Push8(ctx, 216); jump loop;
-lab asm_xor; Enc::REXW(ctx); Enc::Push8(ctx, 49); Enc::Push8(ctx, 216); jump loop;
 
 lab asm_shr; 
     Enc::REXW(ctx); Enc::Push8(ctx, 137); Enc::Push8(ctx, 217); // mov rcx, rbx
