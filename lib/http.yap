@@ -41,13 +41,13 @@ fn Http::LocalRecvMore(socket)
     return buffer;
 
 lab error;
-	return Mem::NULL;
+    return Mem::NULL;
 }
 
 
 fn Http::Recv(socket)
 {
-	put buffer = Http::LocalRecvMore(socket);
+    put buffer = Http::LocalRecvMore(socket);
     jump error ~ buffer == Mem::NULL;
     put req    = Chunk::New(Http::Request);
 
@@ -77,9 +77,9 @@ fn Http::Recv(socket)
     return req;
 
 lab more;
-	put buffer = Http::LocalRecvMore(socket);
+    put buffer = Http::LocalRecvMore(socket);
     jump error ~ buffer == Mem::NULL;
-	jump loop;
+    jump loop;
 
 lab error;
     return Mem::NULL;

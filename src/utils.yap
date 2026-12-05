@@ -49,68 +49,68 @@ fn Utils::Unescape(content)
 
 fn Utils::FloatEncode(real, frac, frac_len)
 {
-	// this routine is no efficient.
-	// it is implemented like this for ease of understanding.
-	// it is NOT intended as a high-performance double parser.
+    // this routine is no efficient.
+    // it is implemented like this for ease of understanding.
+    // it is NOT intended as a high-performance double parser.
 
-	// the algorithm can be divided into 3 steps:
-	// 1. scale decimal literal to integer, keep track of negative exponent
-	// 2. convert negative base 10 exponent to base 2
-	// 3. normalize and encode floating point number
+    // the algorithm can be divided into 3 steps:
+    // 1. scale decimal literal to integer, keep track of negative exponent
+    // 2. convert negative base 10 exponent to base 2
+    // 3. normalize and encode floating point number
 
-	// --- step 1 scale decimal ---
+    // --- step 1 scale decimal ---
 
-	// base 10 exponent must be big enough
-	// for frac to fit. there may be leading
-	// zero in frac so only trust frac_len!
-	put base10_exp = frac_len;
+    // base 10 exponent must be big enough
+    // for frac to fit. there may be leading
+    // zero in frac so only trust frac_len!
+    put base10_exp = frac_len;
 
-	// compute scaling factor  
-	put base10_factor = 1;
-	put i = 0;
-	lab scale_loop;
-		put base10_factor = base10_factor * 10;
-		put i = i + 1;
-	jump scale_loop ~ i < base10_exp;
+    // compute scaling factor  
+    put base10_factor = 1;
+    put i = 0;
+    lab scale_loop;
+        put base10_factor = base10_factor * 10;
+        put i = i + 1;
+    jump scale_loop ~ i < base10_exp;
 
-	// compute final scaled decimal
-	put base10_value = (real * base10_factor) + frac;
-	jump zero ~ base10_value == 0; // zero is special (just like me Owo)
+    // compute final scaled decimal
+    put base10_value = (real * base10_factor) + frac;
+    jump zero ~ base10_value == 0; // zero is special (just like me Owo)
 
-	// --- step 2 convert exponent ---
+    // --- step 2 convert exponent ---
 
-	// find biggest possbile base 2 exponent,
-	// to reduce error during scaling-down by base 10 factor.
-	put base2_exp = 0;
-	lab find_loop;
-		put base2_exp = base2_exp + 1;
-	jump find_loop ~ ((base10_value << base2_exp) >> 63) == 0;
+    // find biggest possbile base 2 exponent,
+    // to reduce error during scaling-down by base 10 factor.
+    put base2_exp = 0;
+    lab find_loop;
+        put base2_exp = base2_exp + 1;
+    jump find_loop ~ ((base10_value << base2_exp) >> 63) == 0;
 
-	// compute corrected base 2 value
-	put base2_value = (base10_value << base2_exp) / base10_factor;
+    // compute corrected base 2 value
+    put base2_value = (base10_value << base2_exp) / base10_factor;
 
-	// --- step 3 normalize and encode ---
+    // --- step 3 normalize and encode ---
 
-	// align number to end of 64 bit register
-	// and cut off leading bit. (ieee does not store the leading bit)
-	lab norm_loop;
-		put msb = base2_value >> 63;
-		put base2_value = base2_value << 1;
-		put base2_exp   = base2_exp + 1;
-	jump norm_loop ~ msb == 0;
+    // align number to end of 64 bit register
+    // and cut off leading bit. (ieee does not store the leading bit)
+    lab norm_loop;
+        put msb = base2_value >> 63;
+        put base2_value = base2_value << 1;
+        put base2_exp   = base2_exp + 1;
+    jump norm_loop ~ msb == 0;
 
-	// move into first 52 bits
-	put man = base2_value >> 12;
-	put exp = base2_exp    - 12;
+    // move into first 52 bits
+    put man = base2_value >> 12;
+    put exp = base2_exp    - 12;
 
-	// invert and bias exponent
-	put exp = 1023 + (52 - exp);
+    // invert and bias exponent
+    put exp = 1023 + (52 - exp);
 
-	// assemble final value
-	return (exp << 52) | man;
+    // assemble final value
+    return (exp << 52) | man;
 
 lab zero;
-	// incidentally (or intentionally idk)
-	return 0;
+    // incidentally (or intentionally idk)
+    return 0;
 }
 

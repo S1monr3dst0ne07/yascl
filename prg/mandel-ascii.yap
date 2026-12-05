@@ -25,11 +25,11 @@ fn main()
 
     put iY = 0;
     lab y_loop;
-    	put Cy = CyMin ~+ (Float::FromInt(iY) ~* PixelHeight);
+        put Cy = CyMin ~+ (Float::FromInt(iY) ~* PixelHeight);
 
         put iX = 0;
         lab x_loop;
-        	put Cx = CxMin ~+ (Float::FromInt(iX) ~* PixelWidth);
+            put Cx = CxMin ~+ (Float::FromInt(iX) ~* PixelWidth);
 
             put Zx  = 0.0;
             put Zy  = 0.0;
@@ -40,10 +40,10 @@ fn main()
             lab iter_loop;
                 jump iter_done_inside  ~ Iteration == IterationMax;
                 jump iter_done_outside ~ (Zx2 ~+ Zy2) ~> ER2;
-					put Zy  = Cy ~+ ((2.0) ~* Zx ~* Zy);
-					put Zx  = Cx ~+ Zx2 ~- Zy2;
-					put Zx2 = Zx ~* Zx;
-					put Zy2 = Zy ~* Zy;
+                    put Zy  = Cy ~+ ((2.0) ~* Zx ~* Zy);
+                    put Zx  = Cx ~+ Zx2 ~- Zy2;
+                    put Zx2 = Zx ~* Zx;
+                    put Zy2 = Zy ~* Zy;
 
                 put Iteration = Iteration + 1;
                 jump iter_loop;
@@ -60,8 +60,8 @@ fn main()
 
     lab done;
 
-	Dyn::Push(frame_buffer, '\0');
-	IO::Print(Dyn::Ptr(frame_buffer));
+    Dyn::Push(frame_buffer, '\0');
+    IO::Print(Dyn::Ptr(frame_buffer));
 
-	Dyn::Void(frame_buffer);
+    Dyn::Void(frame_buffer);
 }

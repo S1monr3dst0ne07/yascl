@@ -21,14 +21,14 @@ seq Lex::Kind
 
 fn Lex::DecodeKind(kind)
 {
-	jump skip_NONE 	        	~ kind != Lex::Kind::NONE;              return "none"; 				lab skip_NONE;
-	jump skip_IDEN	        	~ kind != Lex::Kind::IDEN;              return "identifier"; 		lab skip_IDEN;
-	jump skip_PAREN             ~ kind != Lex::Kind::PAREN;             return "parenthesis"; 		lab skip_PAREN;
-	jump skip_END_OF_STATEMENT	~ kind != Lex::Kind::END_OF_STATEMENT;  return "semicolon"; 		lab skip_END_OF_STATEMENT;
-	jump skip_DOUBLE_QUOTE	    ~ kind != Lex::Kind::DOUBLE_QUOTE;      return "string"; 			lab skip_DOUBLE_QUOTE;
-	jump skip_SINGLE_QUOTE	    ~ kind != Lex::Kind::SINGLE_QUOTE;      return "character literal"; lab skip_SINGLE_QUOTE;
-	jump skip_FORMAT	        ~ kind != Lex::Kind::FORMAT;            return "formatting"; 		lab skip_FORMAT;
-	jump skip_SYMBOL	        ~ kind != Lex::Kind::SYMBOL;            return "symbol"; 			lab skip_SYMBOL;
+    jump skip_NONE 	        	~ kind != Lex::Kind::NONE;              return "none"; 				lab skip_NONE;
+    jump skip_IDEN	        	~ kind != Lex::Kind::IDEN;              return "identifier"; 		lab skip_IDEN;
+    jump skip_PAREN             ~ kind != Lex::Kind::PAREN;             return "parenthesis"; 		lab skip_PAREN;
+    jump skip_END_OF_STATEMENT	~ kind != Lex::Kind::END_OF_STATEMENT;  return "semicolon"; 		lab skip_END_OF_STATEMENT;
+    jump skip_DOUBLE_QUOTE	    ~ kind != Lex::Kind::DOUBLE_QUOTE;      return "string"; 			lab skip_DOUBLE_QUOTE;
+    jump skip_SINGLE_QUOTE	    ~ kind != Lex::Kind::SINGLE_QUOTE;      return "character literal"; lab skip_SINGLE_QUOTE;
+    jump skip_FORMAT	        ~ kind != Lex::Kind::FORMAT;            return "formatting"; 		lab skip_FORMAT;
+    jump skip_SYMBOL	        ~ kind != Lex::Kind::SYMBOL;            return "symbol"; 			lab skip_SYMBOL;
 }
 
 
@@ -139,17 +139,17 @@ fn Lex::Info(stream)
 
 fn Lex::Test(stream, content, kind)
 {
-	put token = Lex::PeekTok(stream);
-	jump fail ~ (token.Lex::Token::KIND) != kind;
-	jump fail ~ Str::Diff(token.Lex::Token::CONTENT, content);
+    put token = Lex::PeekTok(stream);
+    jump fail ~ (token.Lex::Token::KIND) != kind;
+    jump fail ~ Str::Diff(token.Lex::Token::CONTENT, content);
 
-	return Bool::TRUE;
+    return Bool::TRUE;
 lab fail;
-	return Bool::FALSE;
+    return Bool::FALSE;
 }
 fn Lex::TestNeg(stream, content, kind)
 {
-	return Bool::Not(Lex::Test(stream, content, kind));
+    return Bool::Not(Lex::Test(stream, content, kind));
 }
 
 fn Lex::PopCheck(stream, kind)

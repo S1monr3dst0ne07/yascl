@@ -6,22 +6,22 @@ use "lib/uapi.yap"
 
 seq Config
 {
-	WIDTH       = 200,
-	HEIGHT      = 40,
-	BALL_AMOUNT = 8,
+    WIDTH       = 200,
+    HEIGHT      = 40,
+    BALL_AMOUNT = 8,
 }
 
 seq Ball
 {
-	PX,
-	PY,
-	VX,
-	VY,
+    PX,
+    PY,
+    VX,
+    VY,
 }
 
 fn get_ball(balls, i)
 {
-	return balls : (i * 4);
+    return balls : (i * 4);
 }
 
 fn sleep(seconds, milliseconds)
@@ -124,7 +124,7 @@ fn alt_screen_end()
 
 fn fadd_ball_field(ball, field, delta)
 {
-	put ball.field = (ball.field) ~+ delta;
+    put ball.field = (ball.field) ~+ delta;
 }
 
 fn coll_two_balls(b1, b2)
@@ -149,21 +149,21 @@ fn coll_two_balls(b1, b2)
     put cx = c ~* dx;
     put cy = c ~* dy;
 
-	fadd_ball_field(b1, Ball::VX, Float::Neg(cx));
-	fadd_ball_field(b2, Ball::VX,            cx );
+    fadd_ball_field(b1, Ball::VX, Float::Neg(cx));
+    fadd_ball_field(b2, Ball::VX,            cx );
 
-	fadd_ball_field(b1, Ball::VY, Float::Neg(cy));
-	fadd_ball_field(b2, Ball::VY,            cy );
+    fadd_ball_field(b1, Ball::VY, Float::Neg(cy));
+    fadd_ball_field(b2, Ball::VY,            cy );
 
     put correction = overlap ~* (0.501);
     put dx = (dx ~/ dist) ~* correction;
     put dy = (dy ~/ dist) ~* correction;
 
-	fadd_ball_field(b1, Ball::PX,            dx );
-	fadd_ball_field(b2, Ball::PX, Float::Neg(dx));
+    fadd_ball_field(b1, Ball::PX,            dx );
+    fadd_ball_field(b2, Ball::PX, Float::Neg(dx));
 
-	fadd_ball_field(b1, Ball::PY,            dy );
-	fadd_ball_field(b2, Ball::PY, Float::Neg(dy));
+    fadd_ball_field(b1, Ball::PY,            dy );
+    fadd_ball_field(b2, Ball::PY, Float::Neg(dy));
 
     lab end;
 }
@@ -175,18 +175,18 @@ fn coll_all_balls(balls)
 
     put i = 0;
     lab loop;
-    	put i1 = i % amount;
-    	put i2 = i / amount;
+        put i1 = i % amount;
+        put i2 = i / amount;
 
         put b1 = get_ball(balls, i1);
         put b2 = get_ball(balls, i2);
 
         jump skip_coll ~ i1 == i2;
         jump skip_coll ~ i1 >  i2;
-	        coll_two_balls(
-	        	get_ball(balls, i1),
-	        	get_ball(balls, i2),
-	        );
+            coll_two_balls(
+                get_ball(balls, i1),
+                get_ball(balls, i2),
+            );
         lab skip_coll;
 
         put i = i + 1;
@@ -209,7 +209,7 @@ fn update(balls, delta_time)
      
 
     lab loop;
-    	put ball = get_ball(balls, i);
+        put ball = get_ball(balls, i);
 
         put x  = ball.Ball::PX;
         put y  = ball.Ball::PY;
@@ -228,27 +228,27 @@ fn update(balls, delta_time)
         put x_prime = Float::Clamp(x, x_min, x_max);
         put y_prime = Float::Clamp(y, y_min, y_max);
 
-		// extract collision axies
-		put x_no_diff = x_prime == x;
-		put y_no_diff = y_prime == y;
+        // extract collision axies
+        put x_no_diff = x_prime == x;
+        put y_no_diff = y_prime == y;
 
-		// write back positions
-		put ball.Ball::PX = x_prime;
-		put ball.Ball::PY = y_prime;
+        // write back positions
+        put ball.Ball::PX = x_prime;
+        put ball.Ball::PY = y_prime;
 
-		// update velocities
-		put damping = 0.9;
+        // update velocities
+        put damping = 0.9;
 
-		jump x_no_coll ~ x_no_diff;
-			put vx = Float::Neg(vx) ~* damping;
-			lab x_no_coll;
-		jump y_no_coll ~ y_no_diff;
-			put vy = Float::Neg(vy) ~* damping;
-			lab y_no_coll;
+        jump x_no_coll ~ x_no_diff;
+            put vx = Float::Neg(vx) ~* damping;
+            lab x_no_coll;
+        jump y_no_coll ~ y_no_diff;
+            put vy = Float::Neg(vy) ~* damping;
+            lab y_no_coll;
 
-		// write back velocities
-		put ball.Ball::VX = vx;
-		put ball.Ball::VY = vy;
+        // write back velocities
+        put ball.Ball::VX = vx;
+        put ball.Ball::VY = vy;
 
         put i = i + 1;
     jump loop ~ i < Config::BALL_AMOUNT;
@@ -276,8 +276,8 @@ lab end;
 
 fn draw_circle(x, y, diam, color)
 {
-	put rad  = diam / 2;
-	put rad2 = rad * rad;
+    put rad  = diam / 2;
+    put rad2 = rad * rad;
 
     put i = 0;
     put bound = diam * diam;
@@ -288,10 +288,10 @@ fn draw_circle(x, y, diam, color)
         put dist = (ix * ix) + (iy * iy);
 
         jump skip ~ dist > (rad2 - 1);
-        	put px = ix + x;
-        	put py = iy + y;
+            put px = ix + x;
+            put py = iy + y;
 
-	        draw_pixel(px, py, color);
+            draw_pixel(px, py, color);
         lab skip;
         put i = i + 1;
     jump loop ~ i < bound;
@@ -319,7 +319,7 @@ fn draw(balls, width, height)
 
 fn setup()
 {
-	
+    
 
     hide_cursor();
     alt_screen_start();
@@ -334,8 +334,8 @@ fn cleanup()
 
 fn frandom(upper_bound_int)
 {
-	put t = random(upper_bound_int);
-	return Float::FromInt(t);
+    put t = random(upper_bound_int);
+    return Float::FromInt(t);
 }
 
 fn setup_balls(balls)
@@ -349,30 +349,30 @@ fn setup_balls(balls)
         put ball.Ball::VX = (frandom(100                ) ~* (0.2)) ~- (10.0);
         put ball.Ball::VY = (frandom(50                 ) ~* (0.1)) ~- (2.5 );
 
-    	put i = i + 1;
+        put i = i + 1;
     jump loop_set_start_pos ~ i < Config::BALL_AMOUNT;
 }
 
 fn disable_input_buffering()
 {
-	static TermCtl::Termios ~ ts;
-	syscall(
-		SYSCALL::IOCTL,
-		IO::STD::IN,
-		TermCtl::Op::GETS,
-		ts,
-	);
+    static TermCtl::Termios ~ ts;
+    syscall(
+        SYSCALL::IOCTL,
+        IO::STD::IN,
+        TermCtl::Op::GETS,
+        ts,
+    );
 
-	put ((ts + TermCtl::Termios::LFLAG).0) = 
-		((ts + TermCtl::Termios::LFLAG).0) ^
-		    TermCtl::Termios::Flags::ICANON;
+    put ((ts + TermCtl::Termios::LFLAG).0) = 
+        ((ts + TermCtl::Termios::LFLAG).0) ^
+            TermCtl::Termios::Flags::ICANON;
 
-	syscall(
-		SYSCALL::IOCTL,
-		IO::STD::IN,
-		TermCtl::Op::SETS,
-		ts,
-	);
+    syscall(
+        SYSCALL::IOCTL,
+        IO::STD::IN,
+        TermCtl::Op::SETS,
+        ts,
+    );
 }
 
 fn no_key_pressed()
@@ -382,7 +382,7 @@ fn no_key_pressed()
     put (pd + Poll::Struct::EVENTS).0 = Poll::Event::POLLIN;
 
     disable_input_buffering();
-	return syscall(SYSCALL::POLL, pd, 1, 0) < 1;
+    return syscall(SYSCALL::POLL, pd, 1, 0) < 1;
 }
 
 fn main()
@@ -390,7 +390,7 @@ fn main()
     setup();
 
     static (Config::BALL_AMOUNT * Ball) ~ balls;
-	setup_balls(balls);
+    setup_balls(balls);
 
     lab game_loop;
         draw(balls);

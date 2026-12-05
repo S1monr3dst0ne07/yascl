@@ -26,3 +26,14 @@ time:
 
 bindings:
 	./tools/binding/gen.py
+
+expand:
+	@# tabs have recently made their way
+	@# into the yascl codebase. the vis editor
+	@# being the culprit.
+	for f in $$(find -name "*.yap"); do \
+		expand "$$f" -i -t 4 > "$$f.tmp"; \
+		mv "$$f.tmp" "$$f"; \
+	done
+
+

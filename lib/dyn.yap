@@ -108,11 +108,11 @@ fn Dyn::Inc(list)
     put bigg = capa << 1;
 
     jump fine ~ capa > size;
-	    Dyn::Recap(list, bigg); 
-	lab fine; 
+        Dyn::Recap(list, bigg); 
+    lab fine; 
 
-	put list.Dyn::SIZE = size + 1;
-	return size;
+    put list.Dyn::SIZE = size + 1;
+    return size;
 }
 
 fn Dyn::Insert(list, index, elem)
@@ -163,7 +163,7 @@ fn Dyn::Push(list, elem)
     // push to end of list.
 {
     put idx = Dyn::Inc(list);
-	put Dyn::Ptr(list).idx = elem;
+    put Dyn::Ptr(list).idx = elem;
 }
 
 fn Dyn::Pop(list)
@@ -192,8 +192,8 @@ fn Dyn::Merge(list, other)
     Dyn::Recap(list, new_size);
 
     Mem::Cpy(
-    	Dyn::Ptr(list ) : Dyn::Size(list ),
-    	Dyn::Ptr(other),  Dyn::Size(other),
+        Dyn::Ptr(list ) : Dyn::Size(list ),
+        Dyn::Ptr(other),  Dyn::Size(other),
     );
 
     put list.Dyn::SIZE = new_size;

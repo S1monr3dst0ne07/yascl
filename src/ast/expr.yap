@@ -44,31 +44,31 @@ seq Ast::Expr
 
 fn Ast::Expr::OpDecode(op)
 {
-	jump skip_ADD 	        ~ Str::Diff(op, "+");  return Ast::Expr::Op::ADD;           lab skip_ADD;
-	jump skip_SUB 	        ~ Str::Diff(op, "-");  return Ast::Expr::Op::SUB;           lab skip_SUB;
-	jump skip_DOT 	        ~ Str::Diff(op, ".");  return Ast::Expr::Op::DOT;           lab skip_DOT;
-	jump skip_DOUBLE_DOT 	~ Str::Diff(op, ":");  return Ast::Expr::Op::DOUBLE_DOT;    lab skip_DOUBLE_DOT;
-	jump skip_EQUAL 	    ~ Str::Diff(op, "=="); return Ast::Expr::Op::EQUAL;         lab skip_EQUAL;
-	jump skip_NOT_EQUAL 	~ Str::Diff(op, "!="); return Ast::Expr::Op::NOT_EQUAL;     lab skip_NOT_EQUAL;
-	jump skip_LESSER 	    ~ Str::Diff(op, "<");  return Ast::Expr::Op::LESSER;        lab skip_LESSER;
-	jump skip_GREATER 	    ~ Str::Diff(op, ">");  return Ast::Expr::Op::GREATER;       lab skip_GREATER;
-	jump skip_MUL 	        ~ Str::Diff(op, "*");  return Ast::Expr::Op::MUL;           lab skip_MUL;
-	jump skip_DIV 	        ~ Str::Diff(op, "/");  return Ast::Expr::Op::DIV;           lab skip_DIV;
-	jump skip_AND 	        ~ Str::Diff(op, "&");  return Ast::Expr::Op::AND;           lab skip_AND;
-	jump skip_OR 	        ~ Str::Diff(op, "|");  return Ast::Expr::Op::OR;            lab skip_OR;
-	jump skip_XOR 	        ~ Str::Diff(op, "^");  return Ast::Expr::Op::XOR;           lab skip_XOR;
-	jump skip_SHIFT_RIGHT 	~ Str::Diff(op, ">>"); return Ast::Expr::Op::SHIFT_RIGHT;   lab skip_SHIFT_RIGHT;
-	jump skip_SHIFT_LEFT 	~ Str::Diff(op, "<<"); return Ast::Expr::Op::SHIFT_LEFT;    lab skip_SHIFT_LEFT;
-	jump skip_MODULO 	    ~ Str::Diff(op, "%");  return Ast::Expr::Op::MODULO;        lab skip_MODULO;
+    jump skip_ADD 	        ~ Str::Diff(op, "+");  return Ast::Expr::Op::ADD;           lab skip_ADD;
+    jump skip_SUB 	        ~ Str::Diff(op, "-");  return Ast::Expr::Op::SUB;           lab skip_SUB;
+    jump skip_DOT 	        ~ Str::Diff(op, ".");  return Ast::Expr::Op::DOT;           lab skip_DOT;
+    jump skip_DOUBLE_DOT 	~ Str::Diff(op, ":");  return Ast::Expr::Op::DOUBLE_DOT;    lab skip_DOUBLE_DOT;
+    jump skip_EQUAL 	    ~ Str::Diff(op, "=="); return Ast::Expr::Op::EQUAL;         lab skip_EQUAL;
+    jump skip_NOT_EQUAL 	~ Str::Diff(op, "!="); return Ast::Expr::Op::NOT_EQUAL;     lab skip_NOT_EQUAL;
+    jump skip_LESSER 	    ~ Str::Diff(op, "<");  return Ast::Expr::Op::LESSER;        lab skip_LESSER;
+    jump skip_GREATER 	    ~ Str::Diff(op, ">");  return Ast::Expr::Op::GREATER;       lab skip_GREATER;
+    jump skip_MUL 	        ~ Str::Diff(op, "*");  return Ast::Expr::Op::MUL;           lab skip_MUL;
+    jump skip_DIV 	        ~ Str::Diff(op, "/");  return Ast::Expr::Op::DIV;           lab skip_DIV;
+    jump skip_AND 	        ~ Str::Diff(op, "&");  return Ast::Expr::Op::AND;           lab skip_AND;
+    jump skip_OR 	        ~ Str::Diff(op, "|");  return Ast::Expr::Op::OR;            lab skip_OR;
+    jump skip_XOR 	        ~ Str::Diff(op, "^");  return Ast::Expr::Op::XOR;           lab skip_XOR;
+    jump skip_SHIFT_RIGHT 	~ Str::Diff(op, ">>"); return Ast::Expr::Op::SHIFT_RIGHT;   lab skip_SHIFT_RIGHT;
+    jump skip_SHIFT_LEFT 	~ Str::Diff(op, "<<"); return Ast::Expr::Op::SHIFT_LEFT;    lab skip_SHIFT_LEFT;
+    jump skip_MODULO 	    ~ Str::Diff(op, "%");  return Ast::Expr::Op::MODULO;        lab skip_MODULO;
 
-	// float operators
-	jump skip_FADD     ~ Str::Diff(op, "~+"); return Ast::Expr::Op::FADD;     lab skip_FADD;
-	jump skip_FSUB     ~ Str::Diff(op, "~-"); return Ast::Expr::Op::FSUB;     lab skip_FSUB;
-	jump skip_FMUL     ~ Str::Diff(op, "~*"); return Ast::Expr::Op::FMUL;     lab skip_FMUL;
-	jump skip_FDIV     ~ Str::Diff(op, "~/"); return Ast::Expr::Op::FDIV;     lab skip_FDIV;
-	jump skip_FMOD     ~ Str::Diff(op, "~%"); return Ast::Expr::Op::FMOD;     lab skip_FMOD;
-	jump skip_FLESSER  ~ Str::Diff(op, "~<"); return Ast::Expr::Op::FLESSER;  lab skip_FLESSER;
-	jump skip_FGREATER ~ Str::Diff(op, "~>"); return Ast::Expr::Op::FGREATER; lab skip_FGREATER;
+    // float operators
+    jump skip_FADD     ~ Str::Diff(op, "~+"); return Ast::Expr::Op::FADD;     lab skip_FADD;
+    jump skip_FSUB     ~ Str::Diff(op, "~-"); return Ast::Expr::Op::FSUB;     lab skip_FSUB;
+    jump skip_FMUL     ~ Str::Diff(op, "~*"); return Ast::Expr::Op::FMUL;     lab skip_FMUL;
+    jump skip_FDIV     ~ Str::Diff(op, "~/"); return Ast::Expr::Op::FDIV;     lab skip_FDIV;
+    jump skip_FMOD     ~ Str::Diff(op, "~%"); return Ast::Expr::Op::FMOD;     lab skip_FMOD;
+    jump skip_FLESSER  ~ Str::Diff(op, "~<"); return Ast::Expr::Op::FLESSER;  lab skip_FLESSER;
+    jump skip_FGREATER ~ Str::Diff(op, "~>"); return Ast::Expr::Op::FGREATER; lab skip_FGREATER;
 
     return Ast::Expr::Op::NONE;
 }
@@ -97,36 +97,36 @@ fn Ast::Expr::Parse(stream)
 
 fn Ast::Expr::FloatLiteral(node)
 {
-	// convert to floating point literal
-	// if lhs and rhs of dot operator are
-	// integer literals.
+    // convert to floating point literal
+    // if lhs and rhs of dot operator are
+    // integer literals.
 
-	// check operator
-	jump no ~ (node.Ast::Expr::OP) != Ast::Expr::Op::DOT;
-	put left = node.Ast::Expr::LEFT;
-	put next = node.Ast::Expr::RIGHT;
+    // check operator
+    jump no ~ (node.Ast::Expr::OP) != Ast::Expr::Op::DOT;
+    put left = node.Ast::Expr::LEFT;
+    put next = node.Ast::Expr::RIGHT;
 
-	// check right hand side
-	jump no ~ (next.Ast::Expr::OP) != Ast::Expr::Op::NONE;
-	put right = next.Ast::Expr::LEFT;
+    // check right hand side
+    jump no ~ (next.Ast::Expr::OP) != Ast::Expr::Op::NONE;
+    put right = next.Ast::Expr::LEFT;
 
-	// check leaf types
-	jump no ~ (left.Ast::Leaf::KIND ) != Ast::Leaf::Kind::NUMBER;
-	jump no ~ (right.Ast::Leaf::KIND) != Ast::Leaf::Kind::NUMBER;
+    // check leaf types
+    jump no ~ (left.Ast::Leaf::KIND ) != Ast::Leaf::Kind::NUMBER;
+    jump no ~ (right.Ast::Leaf::KIND) != Ast::Leaf::Kind::NUMBER;
 
-	put real     = left.Ast::Leaf::VALUE;
-	put frac     = right.Ast::Leaf::VALUE;
-	put frac_len = right.Ast::Leaf::INT_LEN;
+    put real     = left.Ast::Leaf::VALUE;
+    put frac     = right.Ast::Leaf::VALUE;
+    put frac_len = right.Ast::Leaf::INT_LEN;
 
-	put value = Utils::FloatEncode(real, frac, frac_len);
+    put value = Utils::FloatEncode(real, frac, frac_len);
 
-	// deallocate right hand size
-	Ast::Expr::Void(next);
+    // deallocate right hand size
+    Ast::Expr::Void(next);
 
-	// update with new information
-	put node.Ast::Expr::OP = Ast::Expr::Op::NONE;
-	put left.Ast::Leaf::VALUE = value;
-	put left.Ast::Leaf::KIND  = Ast::Leaf::Kind::NUMBER;
+    // update with new information
+    put node.Ast::Expr::OP = Ast::Expr::Op::NONE;
+    put left.Ast::Leaf::VALUE = value;
+    put left.Ast::Leaf::KIND  = Ast::Leaf::Kind::NUMBER;
 
 lab no;
 }
@@ -140,7 +140,7 @@ fn Ast::Expr::Resolve(node, ctx)
         Ast::Expr::Resolve(node.Ast::Expr::RIGHT, ctx);
     lab skip_right;
 
-	Ast::Expr::FloatLiteral(node);
+    Ast::Expr::FloatLiteral(node);
 }
 
 

@@ -77,7 +77,7 @@ fn Str::FromSignedBase(numb, base)
 
 fn Str::ToIntBase(str, base)
 {
-	// supports digits: 0-9, A-Z, a-z
+    // supports digits: 0-9, A-Z, a-z
     put numb = 0;
 
     lab loop;
@@ -91,13 +91,13 @@ fn Str::ToIntBase(str, base)
 
         jump loop;
 
-	lab numeral; put digit = (char - '0')     ; jump final;
-	lab upper  ; put digit = (char - 'A') + 10; jump final;
-	lab lower  ; put digit = (char - 'a') + 10; jump final;
+    lab numeral; put digit = (char - '0')     ; jump final;
+    lab upper  ; put digit = (char - 'A') + 10; jump final;
+    lab lower  ; put digit = (char - 'a') + 10; jump final;
 
-	lab final;
-		put numb = (numb * base) + digit;
-		jump loop;
+    lab final;
+        put numb = (numb * base) + digit;
+        jump loop;
 
     lab done;
 
@@ -185,14 +185,14 @@ fn Str::IsDigit(char)
 }
 fn Str::IsAlpha(char)
 {
-	return 
-		(
-			(('a' - 1) < char) & 
-		    (('z' + 1) > char) 
-	    ) | (
-			(('A' - 1) < char) & 
-			(('Z' + 1) > char)
-	    );
+    return 
+        (
+            (('a' - 1) < char) & 
+            (('z' + 1) > char) 
+        ) | (
+            (('A' - 1) < char) & 
+            (('Z' + 1) > char)
+        );
 }
 
 fn Str::IsNumber(str)
@@ -238,9 +238,9 @@ fn Str::Format(buffer, pattern, args)
         jump loop;
 
     lab perc;
-    	put buffer.0 = char;
-    	put buffer = buffer : 1;
-    	jump loop;
+        put buffer.0 = char;
+        put buffer = buffer : 1;
+        jump loop;
 
     lab digits;
         put subbuffer = Str::FromIntBase(args.0, 10);
@@ -263,10 +263,10 @@ fn Str::Format(buffer, pattern, args)
         jump handle_subbuffer;
 
     lab float;
-    	// TODO: implemented dynamic digits
-    	put subbuffer = Float::ToStr(args.0, 6);
-    	put args = args : 1;
-    	jump handle_subbuffer;
+        // TODO: implemented dynamic digits
+        put subbuffer = Float::ToStr(args.0, 6);
+        put args = args : 1;
+        jump handle_subbuffer;
 
     lab handle_subbuffer;
         put len = Str::Len(subbuffer);
@@ -276,10 +276,10 @@ fn Str::Format(buffer, pattern, args)
         jump loop;
 
     lab char;
-    	put buffer.0 = args.0;
-    	put args   = args   : 1;
-    	put buffer = buffer : 1;
-    	jump loop;
+        put buffer.0 = args.0;
+        put args   = args   : 1;
+        put buffer = buffer : 1;
+        jump loop;
 
     lab done;
         put buffer.0 = 0;

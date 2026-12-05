@@ -140,10 +140,10 @@ fn Chunk::Void(ptr)
     put neigh = Chunk::GetFreePtr().0;
 
     lab find_neighbor_loop;
-		put next = neigh.Chunk::FB::NEXT;
+        put next = neigh.Chunk::FB::NEXT;
 
-		put neigh_before_head = neigh < head;
-		put  head_before_next = head  < next;
+        put neigh_before_head = neigh < head;
+        put  head_before_next = head  < next;
 
         // block has been found on bounds enter.
         jump found ~ neigh_before_head & head_before_next;

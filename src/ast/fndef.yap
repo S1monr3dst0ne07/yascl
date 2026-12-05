@@ -81,20 +81,20 @@ fn Ast::FnDef::Compile(node, ctx)
     put local_count = (local_ctx.Ctx::Local::VARS).HT::LENGTH;
     put frame_size = local_count * Config::WORD_SIZE;
 
-	// check if function has already been defined
-	jump error_fn_alread_defined ~ HT::Has(
-		ctx.Ctx::Global::DEF_TABLE,
-		node.Ast::FnDef::NAME,
-	);
+    // check if function has already been defined
+    jump error_fn_alread_defined ~ HT::Has(
+        ctx.Ctx::Global::DEF_TABLE,
+        node.Ast::FnDef::NAME,
+    );
 
     // function entry point
     HT::Set(
         ctx.Ctx::Global::DEF_TABLE, // table
         node.Ast::FnDef::NAME,      // from it's name
         IR::Emit(                   // to   it's node
-        	ctx, 
-        	IR::Op::REF,
-        	node.Ast::FnDef::NAME,
+            ctx, 
+            IR::Op::REF,
+            node.Ast::FnDef::NAME,
         ), 
     );
 
@@ -131,11 +131,11 @@ fn Ast::FnDef::Compile(node, ctx)
 
     jump done;
 lab error_fn_alread_defined;
-	Error::LexError(
-		node.Ast::FnDef::INFO,
-		"Function `%s` has already been defined",
-		[node.Ast::FnDef::NAME],
-	);
+    Error::LexError(
+        node.Ast::FnDef::INFO,
+        "Function `%s` has already been defined",
+        [node.Ast::FnDef::NAME],
+    );
 
 lab done;
 }

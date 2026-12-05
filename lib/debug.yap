@@ -11,18 +11,18 @@ fn fprint(fd, pattern, args)
     static 16384 ~ buffer;
     Str::Format(buffer, pattern, args);
     IO::Write(
-    	fd,
-    	buffer,
-    	Str::Len(buffer),
+        fd,
+        buffer,
+        Str::Len(buffer),
     );
 }
 fn print(pattern, args)
 {
-	fprint(IO::STD::OUT, pattern, args);
+    fprint(IO::STD::OUT, pattern, args);
 }
 fn eprint(pattern, args)
 {
-	fprint(IO::STD::ERR, pattern, args);
+    fprint(IO::STD::ERR, pattern, args);
 }
 
 

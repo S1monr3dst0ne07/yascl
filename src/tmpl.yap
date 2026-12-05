@@ -9,11 +9,11 @@ use "src/ir.yap"
 
 seq Tmpl::Consts
 {
-	ELF_HDR_SIZE = 0x40,
-	PRG_HDR_SIZE = 0x38,
-	HEADER_SIZE  = 
-		Tmpl::Consts::ELF_HDR_SIZE + 
-		Tmpl::Consts::PRG_HDR_SIZE ,
+    ELF_HDR_SIZE = 0x40,
+    PRG_HDR_SIZE = 0x38,
+    HEADER_SIZE  = 
+        Tmpl::Consts::ELF_HDR_SIZE + 
+        Tmpl::Consts::PRG_HDR_SIZE ,
 }
 
 fn Tmpl::Header(ctx)
@@ -92,7 +92,7 @@ fn Tmpl::Header(ctx)
 
     // call main
     put ctx.Ctx::Global::PATCH_MAIN = 
-    	Enc::CALL_REL32(ctx, 0);
+        Enc::CALL_REL32(ctx, 0);
 
     // mov rdi, rax
     // mov rax, 60

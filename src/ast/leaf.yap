@@ -112,19 +112,19 @@ lab string;
 
 lab call;
     return Ast::Leaf::Local::MakeLeaf(
-    	Ast::FnCall::Parse(stream, content),
+        Ast::FnCall::Parse(stream, content),
         Ast::Leaf::Kind::CALL, info
     );
 
 lab hex_lit;
-	put number = Str::ToIntBase(content : 2, 16);
-	jump make_number_node;
+    put number = Str::ToIntBase(content : 2, 16);
+    jump make_number_node;
 lab bin_lit;
-	put number = Str::ToIntBase(content : 2,  2);
-	jump make_number_node;
+    put number = Str::ToIntBase(content : 2,  2);
+    jump make_number_node;
 lab dec_lit;
-	put number = Str::ToInt(content);
-	jump make_number_node;
+    put number = Str::ToInt(content);
+    jump make_number_node;
 
 lab make_number_node;
     put node = Ast::Leaf::Local::MakeLeaf(
@@ -140,9 +140,9 @@ lab meta;
 
 
 lab error_unexpected;
-	Error::LexError(info, "
-	Encountered unexpected token `%s` during leaf-expression parsing.
-	This might be caused by a missing parenthesis.", [Lex::Pop(stream)]);
+    Error::LexError(info, "
+    Encountered unexpected token `%s` during leaf-expression parsing.
+    This might be caused by a missing parenthesis.", [Lex::Pop(stream)]);
 }
 
 
@@ -238,8 +238,8 @@ lab load_subexpr;
     jump done;
 
 lab load_call;
-	Ast::FnCall::Load(value, ctx);
-	jump done;
+    Ast::FnCall::Load(value, ctx);
+    jump done;
 
 lab load_string;
     IR::Emit(ctx, IR::Op::LOAD_STRING, value);
@@ -363,7 +363,7 @@ lab void_subexpr;
     jump done;
 
 lab void_call;
-	Ast::FnCall::Void(value);
+    Ast::FnCall::Void(value);
     jump done;
 
 lab void_array;

@@ -65,15 +65,15 @@ seq IR::Op
 
 seq IR::FloatOp
 {
-	// don't change the order of these, please.
-	// IR::AsmFloat relies on the order.
-	ADD,
-	SUB,
-	MUL,
-	DIV,
-	LESSER,
-	GREATER,
-	MOD,
+    // don't change the order of these, please.
+    // IR::AsmFloat relies on the order.
+    ADD,
+    SUB,
+    MUL,
+    DIV,
+    LESSER,
+    GREATER,
+    MOD,
 }
 
 
@@ -113,20 +113,20 @@ fn IR::Emit(ctx, opcode, arg)
 
 fn IR::Void(ctx)
 {
-	// void ir node chain
-	put iter = ctx.Ctx::Global::IR_ROOT;
-	lab loop;
-		jump done ~ iter == Mem::NULL;
-		put next = iter.IR::Node::NEXT;
+    // void ir node chain
+    put iter = ctx.Ctx::Global::IR_ROOT;
+    lab loop;
+        jump done ~ iter == Mem::NULL;
+        put next = iter.IR::Node::NEXT;
 
-		Chunk::Void(iter);
+        Chunk::Void(iter);
 
-		put iter = next;
-		jump loop;
-	lab done;
+        put iter = next;
+        jump loop;
+    lab done;
 
-	// void output byte buffer
-	Dyn::Void(ctx.Ctx::Global::OUTPUT);
+    // void output byte buffer
+    Dyn::Void(ctx.Ctx::Global::OUTPUT);
 }
 
 fn IR::PostStatic(ctx, static_nodes)
@@ -210,7 +210,7 @@ fn IR::PostPatch(ctx, patch_nodes)
 
 fn IR::Asm(ctx)
 {
-	put passing_regs = Config::Regs();
+    put passing_regs = Config::Regs();
 
     // list of nodes to be patched,
     // during post-assemble
@@ -272,37 +272,37 @@ lab asm_ref;
     jump loop;    
 
 lab asm_load_int;
-	Enc::MOV_R64_IMM64(ctx, Enc::Regs::RAX, arg);
+    Enc::MOV_R64_IMM64(ctx, Enc::Regs::RAX, arg);
     jump loop;
 
 lab asm_load_local;
-	Enc::MOV_R64_RM64(
-		ctx, 
-		Enc::Regs::RAX,
-		Enc::Regs::RBP,
-		Enc::Mode::DISP32,
-	);
+    Enc::MOV_R64_RM64(
+        ctx, 
+        Enc::Regs::RAX,
+        Enc::Regs::RBP,
+        Enc::Mode::DISP32,
+    );
     Enc::Disp32(ctx, (1 << 32) - arg);
     jump loop;
 lab asm_store_local;
-	Enc::MOV_RM64_R64(
-		ctx,
-		Enc::Regs::RBP,
-		Enc::Regs::RAX,
-		Enc::Mode::DISP32,
-	);
+    Enc::MOV_RM64_R64(
+        ctx,
+        Enc::Regs::RBP,
+        Enc::Regs::RAX,
+        Enc::Mode::DISP32,
+    );
     Enc::Disp32(ctx, (1 << 32) - arg);
     jump loop;
 
 lab asm_enter;
-	Enc::PUSH_R64      (ctx, Enc::Regs::RBP);
-	Enc::MOV_RM64_R64  (ctx, Enc::Regs::RBP, Enc::Regs::RSP, Enc::Mode::NORMAL);
-	Enc::SUB_RM64_IMM32(ctx, Enc::Regs::RSP, arg);
+    Enc::PUSH_R64      (ctx, Enc::Regs::RBP);
+    Enc::MOV_RM64_R64  (ctx, Enc::Regs::RBP, Enc::Regs::RSP, Enc::Mode::NORMAL);
+    Enc::SUB_RM64_IMM32(ctx, Enc::Regs::RSP, arg);
     jump loop;
 
 lab asm_leave;
-	Enc::LEAVE(ctx);
-	Enc::RET  (ctx);
+    Enc::LEAVE(ctx);
+    Enc::RET  (ctx);
     jump loop;
 
 lab asm_push;     Enc::PUSH_R64(ctx, Enc::Regs::RAX); jump loop;
@@ -311,7 +311,7 @@ lab asm_push_aux; Enc::PUSH_R64(ctx, Enc::Regs::RBX); jump loop;
 lab asm_pop_aux;  Enc::POP_R64 (ctx, Enc::Regs::RBX); jump loop;
 
 lab asm_call;
-	put iter.IR::Node::ADDR = Enc::CALL_REL32(ctx, 0);
+    put iter.IR::Node::ADDR = Enc::CALL_REL32(ctx, 0);
     Dyn::Push(patch_nodes, iter);
     jump loop;
 
@@ -321,7 +321,7 @@ lab asm_jmp;
     jump loop;
 
 lab asm_jnz;
-	Enc::TEST_RM64_R64(ctx, Enc::Regs::RAX, Enc::Regs::RAX, Enc::Mode::NORMAL);
+    Enc::TEST_RM64_R64(ctx, Enc::Regs::RAX, Enc::Regs::RAX, Enc::Mode::NORMAL);
     put iter.IR::Node::ADDR = Enc::JCC_REL32(ctx, 0, Enc::JCC::JNZ);
     Dyn::Push(patch_nodes, iter);
     jump loop;
@@ -333,12 +333,12 @@ lab asm_or ; Enc::ArithCommon(ctx, Enc::ARITH::OR ); jump loop;
 lab asm_xor; Enc::ArithCommon(ctx, Enc::ARITH::XOR); jump loop;
     
 lab asm_dot;
-	Enc::MOV_R64_RM64(ctx, Enc::Regs::RAX, Enc::Regs::RSP, Enc::Mode::INDIR);
-	Enc::SIB         (ctx, 0b11, Enc::Regs::RBX, Enc::Regs::RAX);
+    Enc::MOV_R64_RM64(ctx, Enc::Regs::RAX, Enc::Regs::RSP, Enc::Mode::INDIR);
+    Enc::SIB         (ctx, 0b11, Enc::Regs::RBX, Enc::Regs::RAX);
     jump loop;
 lab asm_double_dot;
-	Enc::LEA_R64_RM64(ctx, Enc::Regs::RAX, Enc::Regs::RSP, Enc::Mode::INDIR);
-	Enc::SIB         (ctx, 0b11, Enc::Regs::RBX, Enc::Regs::RAX);
+    Enc::LEA_R64_RM64(ctx, Enc::Regs::RAX, Enc::Regs::RSP, Enc::Mode::INDIR);
+    Enc::SIB         (ctx, 0b11, Enc::Regs::RBX, Enc::Regs::RAX);
     jump loop;
 
 lab asm_equal;     Enc::CompareCommon(ctx, Enc::SETCC::EQ); jump loop;
@@ -348,45 +348,45 @@ lab asm_greater;   Enc::CompareCommon(ctx, Enc::SETCC::GT); jump loop;
 
 lab asm_mul; Enc::MUL(ctx, Enc::Regs::RBX); jump loop;
 lab asm_div; 
-	Enc::ARITH_RM64_R64_NORMAL(ctx, Enc::ARITH::XOR, Enc::Regs::RDX, Enc::Regs::RDX);
-	Enc::DIV(ctx, Enc::Regs::RBX);
-	jump loop;
+    Enc::ARITH_RM64_R64_NORMAL(ctx, Enc::ARITH::XOR, Enc::Regs::RDX, Enc::Regs::RDX);
+    Enc::DIV(ctx, Enc::Regs::RBX);
+    jump loop;
 lab asm_mod; 
-	Enc::ARITH_RM64_R64_NORMAL(ctx, Enc::ARITH::XOR, Enc::Regs::RDX, Enc::Regs::RDX);
-	Enc::DIV(ctx, Enc::Regs::RBX);
-	Enc::MOV_RM64_R64(ctx, Enc::Regs::RAX, Enc::Regs::RDX, Enc::Mode::NORMAL);
+    Enc::ARITH_RM64_R64_NORMAL(ctx, Enc::ARITH::XOR, Enc::Regs::RDX, Enc::Regs::RDX);
+    Enc::DIV(ctx, Enc::Regs::RBX);
+    Enc::MOV_RM64_R64(ctx, Enc::Regs::RAX, Enc::Regs::RDX, Enc::Mode::NORMAL);
     jump loop;
 
 
 lab asm_shr;
-	Enc::MOV_RM64_R64(ctx, Enc::Regs::RCX, Enc::Regs::RBX, Enc::Mode::NORMAL);
-	Enc::SHIFT       (ctx, Enc::Regs::RAX, Enc::SHIFT::SHR);
+    Enc::MOV_RM64_R64(ctx, Enc::Regs::RCX, Enc::Regs::RBX, Enc::Mode::NORMAL);
+    Enc::SHIFT       (ctx, Enc::Regs::RAX, Enc::SHIFT::SHR);
     jump loop;
 lab asm_shl;
-	Enc::MOV_RM64_R64(ctx, Enc::Regs::RCX, Enc::Regs::RBX, Enc::Mode::NORMAL);
-	Enc::SHIFT       (ctx, Enc::Regs::RAX, Enc::SHIFT::SHL);
+    Enc::MOV_RM64_R64(ctx, Enc::Regs::RCX, Enc::Regs::RBX, Enc::Mode::NORMAL);
+    Enc::SHIFT       (ctx, Enc::Regs::RAX, Enc::SHIFT::SHL);
     jump loop;
 
 lab asm_load_param;
-	put passing_reg  = passing_regs.arg;
-	Enc::MOV_RM64_R64(ctx, Enc::Regs::RAX, passing_reg, Enc::Mode::NORMAL);
-	jump loop;
+    put passing_reg  = passing_regs.arg;
+    Enc::MOV_RM64_R64(ctx, Enc::Regs::RAX, passing_reg, Enc::Mode::NORMAL);
+    jump loop;
 
 lab asm_store_param;
-	put passing_reg  = passing_regs.arg;
-	Enc::MOV_RM64_R64(ctx, passing_reg, Enc::Regs::RAX, Enc::Mode::NORMAL);
-	jump loop;
+    put passing_reg  = passing_regs.arg;
+    Enc::MOV_RM64_R64(ctx, passing_reg, Enc::Regs::RAX, Enc::Mode::NORMAL);
+    jump loop;
 
 lab asm_indirect_store;
-	Enc::MOV_RM64_R64(ctx, Enc::Regs::RAX, Enc::Regs::RBX, Enc::Mode::INDIR);
+    Enc::MOV_RM64_R64(ctx, Enc::Regs::RAX, Enc::Regs::RBX, Enc::Mode::INDIR);
     jump loop;
 lab asm_offset_store;
-	Enc::MOV_RM64_R64(ctx, Enc::Regs::RBX, Enc::Regs::RAX, Enc::Mode::DISP32);
+    Enc::MOV_RM64_R64(ctx, Enc::Regs::RBX, Enc::Regs::RAX, Enc::Mode::DISP32);
     Enc::Disp32(ctx, arg);
     jump loop;
 
 lab asm_syscall;
-	Enc::SYSCALL(ctx);
+    Enc::SYSCALL(ctx);
     jump loop;
 
 lab asm_load_string;
@@ -401,8 +401,8 @@ lab asm_load_static;
 
 
 lab asm_float;
-	IR::AsmFloat(ctx, iter);
-	jump loop;
+    IR::AsmFloat(ctx, iter);
+    jump loop;
 
 lab done;
     IR::PostPatch (ctx, patch_nodes);  Dyn::Void(patch_nodes);
@@ -414,36 +414,36 @@ lab done;
 
 fn IR::AsmFloat(ctx, iter)
 {
-	// warning! nasty SSE2 stuff ahead.
+    // warning! nasty SSE2 stuff ahead.
     put arg = iter.IR::Node::ARG;
 
-	Enc::MOVQ_XMM_RM64_NORMAL(ctx, 0, Enc::Regs::RAX);
-	Enc::MOVQ_XMM_RM64_NORMAL(ctx, 1, Enc::Regs::RBX);
+    Enc::MOVQ_XMM_RM64_NORMAL(ctx, 0, Enc::Regs::RAX);
+    Enc::MOVQ_XMM_RM64_NORMAL(ctx, 1, Enc::Regs::RBX);
 
-	jump asm_lesser  ~ arg == IR::FloatOp::LESSER;
-	jump asm_greater ~ arg == IR::FloatOp::GREATER;
-	jump asm_mod     ~ arg == IR::FloatOp::MOD;
+    jump asm_lesser  ~ arg == IR::FloatOp::LESSER;
+    jump asm_greater ~ arg == IR::FloatOp::GREATER;
+    jump asm_mod     ~ arg == IR::FloatOp::MOD;
 
-		Enc::FLOAT_OP_XMM_XMM_NORMAL(ctx, [
-			Enc::FLOAT_OP::ADD,
-			Enc::FLOAT_OP::SUB,
-			Enc::FLOAT_OP::MUL,
-			Enc::FLOAT_OP::DIV,
-		].arg, 0, 1);
-	jump done;
+        Enc::FLOAT_OP_XMM_XMM_NORMAL(ctx, [
+            Enc::FLOAT_OP::ADD,
+            Enc::FLOAT_OP::SUB,
+            Enc::FLOAT_OP::MUL,
+            Enc::FLOAT_OP::DIV,
+        ].arg, 0, 1);
+    jump done;
 
-	lab asm_lesser;
-		Enc::CMPLTSD_NORMAL(ctx);
-		jump done;
-	lab asm_greater;
-		Enc::CMPGTSD_NORMAL(ctx);
-		jump done;
-	lab asm_mod;
-		Enc::MOD_NORMAL(ctx);
-		jump done;
+    lab asm_lesser;
+        Enc::CMPLTSD_NORMAL(ctx);
+        jump done;
+    lab asm_greater;
+        Enc::CMPGTSD_NORMAL(ctx);
+        jump done;
+    lab asm_mod;
+        Enc::MOD_NORMAL(ctx);
+        jump done;
 
 lab done;
-	Enc::MOVQ_RM64_XMM_NORMAL(ctx, Enc::Regs::RAX, 0);
+    Enc::MOVQ_RM64_XMM_NORMAL(ctx, Enc::Regs::RAX, 0);
 }
 
 

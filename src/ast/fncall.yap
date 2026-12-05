@@ -3,15 +3,15 @@
 
 seq Ast::FnCall
 {
-	NAME,   // Str
-	PARAMS, // Dyn<Ast::Expr>
-	INFO,   // LexInfo
+    NAME,   // Str
+    PARAMS, // Dyn<Ast::Expr>
+    INFO,   // LexInfo
 }
 
 fn Ast::FnCall::Parse(stream, name)
 {
-	put info = Lex::Info(stream);
-	Lex::Expect(stream, "(");
+    put info = Lex::Info(stream);
+    Lex::Expect(stream, "(");
     put params = Dyn::Create();
     
     lab loop;
@@ -19,7 +19,7 @@ fn Ast::FnCall::Parse(stream, name)
         Dyn::Push(params, Ast::Expr::Parse(stream));
         
         jump loop ~ Lex::TestNeg(stream, ",", Lex::Kind::SYMBOL);
-	        Lex::Expect(stream, ",");
+            Lex::Expect(stream, ",");
         jump loop;
     lab done;
 
@@ -34,7 +34,7 @@ fn Ast::FnCall::Parse(stream, name)
 
 fn Ast::FnCall::Load(node, ctx)
 {
-	put name   = node.Ast::FnCall::NAME;
+    put name   = node.Ast::FnCall::NAME;
     put params = node.Ast::FnCall::PARAMS;
     put info   = node.Ast::FnCall::INFO;
     put param_count = Dyn::Size(params);
@@ -91,8 +91,8 @@ lab done;
 fn Ast::FnCall::Void(node)
 {
     put params       = node.Ast::FnCall::PARAMS;
-	put params_count = Dyn::Size(params);
-	put params_ptr   = Dyn::Ptr (params);
+    put params_count = Dyn::Size(params);
+    put params_ptr   = Dyn::Ptr (params);
 
     put i = 0;
     lab loop;

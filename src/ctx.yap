@@ -175,8 +175,8 @@ fn Ctx::VarExists(ctx, name)
 
 fn Ctx::VoidLocal(local_ctx)
 {
-	HT::Void (local_ctx.Ctx::Local::LAB_TABLE);
-	Dyn::Void(local_ctx.Ctx::Local::JMP_TABLE);
+    HT::Void (local_ctx.Ctx::Local::LAB_TABLE);
+    Dyn::Void(local_ctx.Ctx::Local::JMP_TABLE);
 
     HT::Void(local_ctx.Ctx::Local::VARS);
     Chunk::Void(local_ctx);
@@ -184,24 +184,24 @@ fn Ctx::VoidLocal(local_ctx)
 
 fn Ctx::VoidPaths(paths)
 {
-	put iter = HT::MakeIter(paths);
-	lab loop;
-		jump done ~ Bool::Not(HT::Next(iter));
-		Chunk::Void(iter.HT::Iter::VALUE);
-		jump loop;
-	lab done;
+    put iter = HT::MakeIter(paths);
+    lab loop;
+        jump done ~ Bool::Not(HT::Next(iter));
+        Chunk::Void(iter.HT::Iter::VALUE);
+        jump loop;
+    lab done;
 
-	HT::Void(paths);
+    HT::Void(paths);
 }
 
 fn Ctx::VoidGlobal(ctx)
 {
-	IR::Void(ctx);
+    IR::Void(ctx);
 
-	Ctx::VoidPaths(ctx.Ctx::Global::PATHS     );
- 	 HT::Void     (ctx.Ctx::Global::CONSTS    );
-	 HT::Void     (ctx.Ctx::Global::DEF_TABLE );
-	Dyn::Void     (ctx.Ctx::Global::CALL_TABLE);
+    Ctx::VoidPaths(ctx.Ctx::Global::PATHS     );
+     HT::Void     (ctx.Ctx::Global::CONSTS    );
+     HT::Void     (ctx.Ctx::Global::DEF_TABLE );
+    Dyn::Void     (ctx.Ctx::Global::CALL_TABLE);
 
     Chunk::Void(ctx);
 }

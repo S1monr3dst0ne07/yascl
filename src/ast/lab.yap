@@ -36,13 +36,13 @@ fn Ast::Lab::Compile(node, ctx)
     );
 
 
-	jump done;
+    jump done;
 lab already_defined_error;
-	Error::LexError(
-		node.Ast::Lab::INFO,
-		"Label `%s` already defined in function `%s`",
-		[name, local.Ctx::Local::FN_NAME],
-	);
+    Error::LexError(
+        node.Ast::Lab::INFO,
+        "Label `%s` already defined in function `%s`",
+        [name, local.Ctx::Local::FN_NAME],
+    );
 
 lab done;
 }

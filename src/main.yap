@@ -33,7 +33,7 @@ fn cmdline(argc, argv)
     return opt;
 
 lab have_output_path;
-	Chunk::Void(opt.Options::OUTPUT);
+    Chunk::Void(opt.Options::OUTPUT);
     put opt.Options::OUTPUT = Args::Read(argv.2);
     put opt.Options::RUN    = Bool::FALSE;
     return opt;
@@ -63,16 +63,16 @@ lab done;
 
 fn add_entry_point_symbol(ctx)
 {
-	put root_node = ctx.Ctx::Global::IR_ROOT;
-	put entry_ref_node = Chunk::New(IR::Node);
+    put root_node = ctx.Ctx::Global::IR_ROOT;
+    put entry_ref_node = Chunk::New(IR::Node);
 
-	put entry_ref_node.IR::Node::OPCODE = IR::Op::REF;
-	put entry_ref_node.IR::Node::ARG    = "_yascl_entry";
-	put entry_ref_node.IR::Node::NEXT   = root_node.IR::Node::NEXT;
-	put entry_ref_node.IR::Node::PREV   = root_node;
+    put entry_ref_node.IR::Node::OPCODE = IR::Op::REF;
+    put entry_ref_node.IR::Node::ARG    = "_yascl_entry";
+    put entry_ref_node.IR::Node::NEXT   = root_node.IR::Node::NEXT;
+    put entry_ref_node.IR::Node::PREV   = root_node;
     put entry_ref_node.IR::Node::ADDR   =
-    	Tmpl::Consts::HEADER_SIZE +
-    	Config::LOAD_ADDR         ;
+        Tmpl::Consts::HEADER_SIZE +
+        Config::LOAD_ADDR         ;
 
     put root_node.IR::Node::NEXT = entry_ref_node;
 }
