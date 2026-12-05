@@ -101,34 +101,35 @@ lab invalid;
 }
 
 
-fn Dyn::Local::EnsureSize(list, size)
+fn Dyn::Inc(list)
 {
-    jump fine ~ (list.Dyn::CAPACITY) > (size - 1);
-        // can never error for obvious reasons 
-        Dyn::Recap(
-             list,
-            (list.Dyn::CAPACITY) * 2,
-        ); 
-    lab fine; 
+    put capa = list.Dyn::CAPACITY;
+    put size = Dyn::Size(list);
+    put bigg = capa << 1;
+
+    jump fine ~ capa > size;
+	    Dyn::Recap(list, bigg); 
+	lab fine; 
+
+	put list.Dyn::SIZE = size + 1;
+	return size;
 }
 
 fn Dyn::Insert(list, index, elem)
     // returns success.
     // only failure is bounds violation. 
 {
-    put new_size = (list.Dyn::SIZE) + 1;
-    Dyn::Local::EnsureSize(list,new_size);
+    Dyn::Inc(list);
 
     jump out_of_bounds ~ index > (list.Dyn::SIZE);
-    put pos = (list.Dyn::CONTAINER) : index;
+    put pos = Dyn::Ptr(list) : index;
 
     Mem::CpyB(
         pos : 1, pos,
-        (list.Dyn::SIZE) - index,
+        Dyn::Size(list) - index,
     );
 
     put (list.Dyn::CONTAINER).index = elem;
-    put list.Dyn::SIZE = new_size;
 
     return Bool::TRUE;
 lab out_of_bounds;
@@ -141,9 +142,9 @@ fn Dyn::Erase(list, index)
     // returns success.
     // only failure is bounds violation. 
 {
-    jump out_of_bounds ~ (list.Dyn::SIZE) == 0;
+    jump out_of_bounds ~ Dyn::Size(list) == 0;
     put new_size = (list.Dyn::SIZE) - 1;
-    put pos = (list.Dyn::CONTAINER) : index;
+    put pos = Dyn::Ptr(list) : index;
 
     Mem::CpyF(
         pos, pos : 1,
@@ -161,11 +162,8 @@ lab out_of_bounds;
 fn Dyn::Push(list, elem)
     // push to end of list.
 {
-    return Dyn::Insert(
-        list,
-        list.Dyn::SIZE,
-        elem,
-    );
+    put idx = Dyn::Inc(list);
+	put Dyn::Ptr(list).idx = elem;
 }
 
 fn Dyn::Pop(list)
@@ -176,6 +174,7 @@ fn Dyn::Pop(list)
     put new_size = (list.Dyn::SIZE) - 1;
     put elem = Dyn::Ptr(list).new_size;
     put list.Dyn::SIZE = new_size;
+
     return elem;
 
 lab empty;
@@ -188,21 +187,16 @@ fn Dyn::Merge(list, other)
 {
     put list_size  = Dyn::Size(list);
     put other_size = Dyn::Size(other);
-    jump skip ~ other_size == 0; // nothing to merge.
 
     put new_size = list_size + other_size;
-    Dyn::Local::EnsureSize(list, new_size);
+    Dyn::Recap(list, new_size);
 
-    put other_container = Dyn::Ptr(other);
+    Mem::Cpy(
+    	Dyn::Ptr(list ) : Dyn::Size(list ),
+    	Dyn::Ptr(other),  Dyn::Size(other),
+    );
 
-    put i = 0;
-    lab loop;
-        put elem = other_container.i;
-        Dyn::Push(list, elem);
-        put i = i + 1;
-    jump loop ~ i < other_size;
-
-lab skip;
+    put list.Dyn::SIZE = new_size;
 }
 
 
