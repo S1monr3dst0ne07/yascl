@@ -25,7 +25,7 @@ fn Ast::FnDef::Parse(stream)
 {
     put node = Chunk::New(Ast::FnDef);
     
-    Lex::Expect(stream, "fn");
+    Lex::Expect(stream, Config::FN());
     put node.Ast::FnDef::INFO = Lex::Info(stream);
     put node.Ast::FnDef::NAME = Str::Copy(Lex::PopCheck(stream, Lex::Kind::IDEN));
     Lex::Expect(stream, "(");

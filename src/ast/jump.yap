@@ -14,7 +14,7 @@ seq Ast::Jump
 fn Ast::Jump::Parse(stream)
 {
     put node = Chunk::New(Ast::Jump);
-    Lex::Expect(stream, "jump");
+    Lex::Expect(stream, Config::JUMP());
     put node.Ast::Jump::TARGET = Str::Copy(Lex::PopCheck(stream, Lex::Kind::IDEN));
     put node.Ast::Jump::COND = Mem::NULL;
 

@@ -24,9 +24,9 @@ fn Ast::Prog::Parse(stream, ctx)
         jump done ~ Lex::Done(stream);
         put content = Lex::Peek(stream);
 
-        jump fn  ~ Str::Diff(content, "fn")  == 0;
-        jump seq ~ Str::Diff(content, "seq") == 0;
-        jump use ~ Str::Diff(content, "use") == 0;
+        jump fn  ~ Str::Cmp(content, Config::FN ());
+        jump seq ~ Str::Cmp(content, Config::SEQ());
+        jump use ~ Str::Cmp(content, Config::USE());
 
         put token = Lex::PeekTok(stream);
         Error::LexError(
@@ -45,7 +45,7 @@ fn Ast::Prog::Parse(stream, ctx)
         jump loop;
 
     lab use;
-        Lex::Expect(stream, "use");
+        Lex::Expect(stream, Config::USE());
         put path_token = Lex::PopCheck(stream, Lex::Kind::DOUBLE_QUOTE);
         
         put path_pool = ctx.Ctx::Global::PATHS;
@@ -115,7 +115,7 @@ fn Ast::Prog::File(path, ctx)
 
 fn Ast::Prog::ParseSeq(stream, ctx)
 {
-    Lex::Expect(stream, "seq");
+    Lex::Expect(stream, Config::SEQ());
     put name = Lex::PopCheck(stream, Lex::Kind::IDEN);
     Lex::Expect(stream, "{");
 

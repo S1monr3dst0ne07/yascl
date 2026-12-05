@@ -45,11 +45,11 @@ fn Ast::Block::ParseNode(stream)
     put token_prefix = Lex::PeekTok(stream);
     put prefix = token_prefix.Lex::Token::CONTENT;
 
-    jump kind_put    ~ Str::Diff(prefix, "put") == 0;
-    jump kind_return ~ Str::Diff(prefix, "return") == 0;
-    jump kind_lab    ~ Str::Diff(prefix, "lab") == 0;
-    jump kind_jump   ~ Str::Diff(prefix, "jump") == 0;
-    jump kind_static ~ Str::Diff(prefix, "static") == 0;
+    jump kind_put    ~ Str::Cmp(prefix, Config::PUT   ());
+    jump kind_return ~ Str::Cmp(prefix, Config::RETURN());
+    jump kind_lab    ~ Str::Cmp(prefix, Config::LAB   ());
+    jump kind_jump   ~ Str::Cmp(prefix, Config::JUMP  ());
+    jump kind_static ~ Str::Cmp(prefix, Config::STATIC());
     jump kind_inplace;
 
 

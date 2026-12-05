@@ -11,7 +11,7 @@ seq Ast::Return
 fn Ast::Return::Parse(stream)
 {
     put node = Chunk::New(Ast::Return);
-    Lex::Expect(stream, "return");
+    Lex::Expect(stream, Config::RETURN());
     put node.Ast::Return::VALUE = Ast::Expr::Parse(stream);
     Lex::Expect(stream, ";");
     return node;

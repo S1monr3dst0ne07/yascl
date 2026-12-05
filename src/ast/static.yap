@@ -14,7 +14,7 @@ seq Ast::Static
 fn Ast::Static::Parse(stream)
 {
     put node = Chunk::New(Ast::Static);
-    Lex::Expect(stream, "static");
+    Lex::Expect(stream, Config::STATIC());
     put node.Ast::Static::WORDS = Ast::Expr::Parse(stream);
     Lex::Expect(stream, "~");
     put node.Ast::Static::EXPR = Ast::Expr::Parse(stream);

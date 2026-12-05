@@ -23,4 +23,13 @@ fn Config::Regs()
 }
 
 
+fn Config::SEQ    (){ return "seq"   ; }
+fn Config::USE    (){ return "use"   ; }
+fn Config::FN     (){ return "fn"    ; }
+fn Config::RETURN (){ return "return"; }
+fn Config::PUT    (){ return "put"   ; }
+fn Config::LAB    (){ return "lab"   ; }
+fn Config::JUMP   (){ return "jump"  ; }
+fn Config::STATIC (){ return "static"; }
+
 

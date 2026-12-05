@@ -1,9 +1,6 @@
 
 - compiler
 	- refactor backend
-	- factor out keywords into `config.yap`
-
-    - compile-time strings
 
     - fast heap -> fix memory leaks
 
@@ -14,6 +11,8 @@
 		- operator precedence
 	    - optimization
 	    - dump IR into file
+
+    	(- compile-time strings constants)
 
 
 - stdlib

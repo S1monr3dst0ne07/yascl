@@ -14,7 +14,7 @@ seq Ast::Lab
 fn Ast::Lab::Parse(stream)
 {
     put node = Chunk::New(Ast::Lab);
-    Lex::Expect(stream, "lab");
+    Lex::Expect(stream, Config::LAB());
     put node.Ast::Lab::INFO = Lex::Info(stream);
     put node.Ast::Lab::NAME = Str::Copy(Lex::PopCheck(stream, Lex::Kind::IDEN));
     Lex::Expect(stream, ";");
