@@ -20,19 +20,24 @@ fn Utils::Unescape(content)
     lab control;
         put subchar = content.(i+1);
 
-        jump newline    ~ subchar == 'n';
-        jump car_return ~ subchar == 'r';
-        jump tabulate   ~ subchar == 't';
-        jump terminator ~ subchar == '0';
-        jump mesa       ~ subchar == '\\';
+        jump newline      ~ subchar == 'n';
+        jump car_return   ~ subchar == 'r';
+        jump tabulate     ~ subchar == 't';
+        jump terminator   ~ subchar == '0';
+        jump single_quote ~ subchar == 39;
+        jump double_quote ~ subchar == 34;
+        jump mesa         ~ subchar == '\\';
             //unknown control sequence.
             //ignore backslash.
+            put i = i + 1;
         jump loop; 
 
     lab newline     ; put content.(i-offset) = '\n'; jump control_done;
     lab car_return  ; put content.(i-offset) = '\r'; jump control_done;
     lab tabulate    ; put content.(i-offset) = '\t'; jump control_done;
     lab terminator  ; put content.(i-offset) = '\0'; jump control_done;
+    lab single_quote; put content.(i-offset) = 39; jump control_done;
+    lab double_quote; put content.(i-offset) = 34; jump control_done;
     lab mesa        ; put content.(i-offset) = '\\'; jump control_done;
 
     lab control_done;
