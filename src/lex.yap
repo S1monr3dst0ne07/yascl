@@ -50,8 +50,8 @@ fn Lex::Get(char)
     jump paren ~ char == ']';
 
     jump end_of_statement ~ char == ';';
-    jump double_quote     ~ char == 34; // double quote
-    jump single_quote     ~ char == 39; // single quote
+    jump double_quote     ~ char == '"';
+    jump single_quote     ~ char == '\'';
 
     jump format ~ char == ' ' ;
     jump format ~ char == '\n';
