@@ -104,22 +104,8 @@ fn Str::ToIntBase(str, base)
     return numb;
 }
 
-fn Str::ToInt(str)
-{
-    put numb = 0;
-    put i = 0;
-
-    lab loop;
-        put char = str.i;
-        jump done ~ char == '\0';
-        put i = i + 1;
-
-        put numb = (numb * 10) + (char - '0');
-        jump loop;
-    lab done;
-
-    return numb;
-}
+fn Str::ToInt  (str) { return Str::ToIntBase  (str, 10); }
+fn Str::FromInt(int) { return Str::FromIntBase(int, 10); }
 
 fn Str::ToSigned(str)
 {
