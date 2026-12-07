@@ -201,8 +201,8 @@ fn Lex::Tokenize(path)
 
 
         put state_comment = state_comment | ((Str::Diff(buffer, "//") == 0) & Bool::Not(state_string));
-        put state_string  = state_string  ^ (last == Lex::Kind::DOUBLE_QUOTE);
-        put state_char    = state_char    ^ (last == Lex::Kind::SINGLE_QUOTE);
+        put state_string  = state_string  ^ ((last == Lex::Kind::DOUBLE_QUOTE) & Bool::Not(state_char));
+        put state_char    = state_char    ^ ((last == Lex::Kind::SINGLE_QUOTE) & Bool::Not(state_string));
 
         // state transition. or must trigger on symbol.
         put transition = (kind != last) | (last == Lex::Kind::PAREN);
@@ -248,8 +248,8 @@ fn Lex::Tokenize(path)
         lab skip_newline;
 
         // do not buffer/emit quotes. (annoying to filter out later)
-        jump skip_write ~ kind == Lex::Kind::SINGLE_QUOTE;
-        jump skip_write ~ kind == Lex::Kind::DOUBLE_QUOTE;
+        jump skip_write ~ (kind == Lex::Kind::SINGLE_QUOTE) & Bool::Not(state_string);
+        jump skip_write ~ (kind == Lex::Kind::DOUBLE_QUOTE) & Bool::Not(state_char);
             put iter.0 = char;
             put iter = iter : 1;
             put iter.0 = '\0'; //make buffer valid string
