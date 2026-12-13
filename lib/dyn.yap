@@ -119,9 +119,8 @@ fn Dyn::Insert(list, index, elem)
     // returns success.
     // only failure is bounds violation. 
 {
-    Dyn::Inc(list);
-
     jump out_of_bounds ~ index > (list.Dyn::SIZE);
+    Dyn::Inc(list);
     put pos = Dyn::Ptr(list) : index;
 
     Mem::CpyB(
