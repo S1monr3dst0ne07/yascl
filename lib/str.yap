@@ -3,6 +3,7 @@
 use "lib/mem.yap"
 use "lib/chunk.yap"
 use "lib/float.yap"
+use "lib/arena.yap"
 
 fn Str::Len(str)
 {

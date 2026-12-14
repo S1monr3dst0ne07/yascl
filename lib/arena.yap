@@ -22,7 +22,7 @@ seq Arena
 
 fn Arena::RegionMake(cap)
 {
-	put region = Chunk::New(Arena::Region + cap);
+	put region = Chunk::New(cap : Arena::Region);
 	put region.Arena::Region::BUMP = region : Arena::Region;
 	put region.Arena::Region::NEXT = Mem::NULL;
 	return region;
@@ -59,6 +59,8 @@ fn Arena::Ensure(ar, need)
 	put used  = Arena::RegionUsed(iter);
 	put space = cap - used;
 	jump good ~ space > need;
+
+	print("freeze\n");
 
 	// freeze region and make new one
 	put new = Arena::RegionMake(cap);
