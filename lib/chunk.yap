@@ -6,7 +6,7 @@ use "lib/syscall.yap"
 // K&R user-heap implementation.
 // hopefully more readable than the original. :3
 
-seq Chunk::FB // free block
+seq Chunk::FB
 {
         // number of units, measured by header.
         // this is done to prevent the header
@@ -21,7 +21,6 @@ seq Chunk::FB // free block
     // 8 elems * 8 per => 64 total bytes.
     A1, A2, A3, A4,
 }
-
 
 fn Chunk::GetFreePtr()
 {
@@ -157,15 +156,21 @@ fn Chunk::Void(ptr)
         jump find_neighbor_loop;
     lab found;
 
-    put head_units  = head .Chunk::FB::UNITS;
+
+
     put next_units  = next .Chunk::FB::UNITS;
-    put neigh_units = neigh.Chunk::FB::UNITS;
+    put head_units  = head .Chunk::FB::UNITS;
 
     jump no_forward_coalesce ~ Chunk::Local::After(head) != next;
         put head.Chunk::FB::UNITS = head_units + next_units;
         put next = next.Chunk::FB::NEXT;
     lab no_forward_coalesce;
     put head.Chunk::FB::NEXT = next;
+
+
+
+    put head_units  = head .Chunk::FB::UNITS;
+    put neigh_units = neigh.Chunk::FB::UNITS;
 
     jump no_backward_coalesce ~ Chunk::Local::After(neigh) != head;
         put neigh.Chunk::FB::UNITS = neigh_units + head_units;
