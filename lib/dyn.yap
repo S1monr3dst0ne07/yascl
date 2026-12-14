@@ -1,8 +1,10 @@
-
-
 use "lib/chunk.yap"
 use "lib/bool.yap"
 
+seq Dyn::Config
+{
+	DEFAULT_CAPACITY = 0x10,
+}
 
 seq Dyn
 {
@@ -22,59 +24,33 @@ fn Dyn::Ptr(list)
 }
 
 
-fn Dyn::CreatePopulate(size, capacity, container)
-{
-    put list = Chunk::New(Dyn);
-    put list.Dyn::SIZE      = size;
-    put list.Dyn::CAPACITY  = capacity;
-    put list.Dyn::CONTAINER = container;
-    return list;
-}
-
-fn Dyn::CreateUseChunk(container)
-{
-    put size = Chunk::Size(container);
-    return Dyn::CreatePopulate(
-        size, size, // cap = size
-        container,
-    );
-}
-
-
-fn Dyn::CreatePreAlloc(words)
-{
-    return Dyn::CreatePopulate(
-        0,
-        words,
-        Chunk::New(words),
-    );
-}
-
-
 fn Dyn::Create()
 {
-    return Dyn::CreatePreAlloc(1);
+	put list = Chunk::New(Dyn);
+	put list.Dyn::SIZE      = 0;
+	put list.Dyn::CAPACITY  = Dyn::Config::DEFAULT_CAPACITY;
+	put list.Dyn::CONTAINER = Chunk::New(Dyn::Config::DEFAULT_CAPACITY);
+	return list;
 }
 
-
-fn Dyn::CreateCopyChunk(chunk)
+fn Dyn::Copy(src)
 {
-    put other = Chunk::Copy(chunk);
-    return Dyn::CreateUseChunk(other);
+	put ptr = Dyn::Ptr(src);
+
+	put dst = Dyn::Create();
+	put dst.Dyn::SIZE      = Dyn::Size(src);
+	put dst.Dyn::CAPACITY  = Chunk::Size(ptr);
+	put dst.Dyn::CONTAINER = Chunk::Copy(ptr);
+
+	return dst;
 }
 
-
-fn Dyn::Copy(list)
-{
-    return Dyn::CreateCopyChunk(list.Dyn::CONTAINER);
-}
 
 fn Dyn::Void(list)
 {
     Chunk::Void(list.Dyn::CONTAINER);
     Chunk::Void(list);
 }
-
 
 
 fn Dyn::Recap(list, cap)
@@ -197,6 +173,5 @@ fn Dyn::Merge(list, other)
 
     put list.Dyn::SIZE = new_size;
 }
-
 
 
