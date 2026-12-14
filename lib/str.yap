@@ -42,6 +42,13 @@ fn Str::Copy(str)
     Mem::Cpy(new, str, len);
     return new;
 }
+fn Str::ArCopy(ar, str)
+{
+    put len = Str::Len(str)+1;
+    put new = Arena::New(ar, len);
+    Mem::Cpy(new, str, len);
+    return new;
+}
 
 
 fn Str::FromIntBase(numb, base)
