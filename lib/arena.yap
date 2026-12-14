@@ -23,7 +23,7 @@ seq Arena
 fn Arena::RegionMake(cap)
 {
 	put region = Chunk::New(Arena::Region + cap);
-	put region.Arena::Region::BUMP = region + Arena::Region;
+	put region.Arena::Region::BUMP = region : Arena::Region;
 	put region.Arena::Region::NEXT = Mem::NULL;
 	return region;
 }
@@ -31,7 +31,7 @@ fn Arena::RegionUsed(region)
 	// how many words are used up
 	// already in region?
 {
-	put base = region + Arena::Region;
+	put base = region : Arena::Region;
 	put bump = region.Arena::Region::BUMP;
 	return bump - base;
 }
@@ -75,7 +75,7 @@ fn Arena::New(ar, word)
 	put iter = ar.Arena::ITER;
 
 	put out = iter.Arena::Region::BUMP;
-	put iter.Arena::Region::BUMP = out + word;
+	put iter.Arena::Region::BUMP = out : word;
 	return out;
 }
 
