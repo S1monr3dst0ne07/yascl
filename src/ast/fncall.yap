@@ -24,7 +24,7 @@ fn Ast::FnCall::Parse(stream, ctx, name)
     lab done;
 
     Lex::Expect(stream, ")");
-    put node = Chunk::New(Ast::FnCall);
+    put node = Ctx::MemArNew(ctx, Ast::FnCall);
     put node.Ast::FnCall::NAME   = Str::Copy(name);
     put node.Ast::FnCall::PARAMS = params;
     put node.Ast::FnCall::INFO   = info;
@@ -107,7 +107,6 @@ fn Ast::FnCall::Void(node)
     Dyn::Void    (node.Ast::FnCall::PARAMS);
     Lex::VoidInfo(node.Ast::FnCall::INFO  );
     Chunk::Void  (node.Ast::FnCall::NAME  );
-    Chunk::Void  (node                    );
 }
 
 

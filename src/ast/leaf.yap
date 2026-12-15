@@ -32,9 +32,9 @@ seq Ast::Leaf::Kind
 }
 
 
-fn Ast::Leaf::Local::MakeLeaf(value, kind, info)
+fn Ast::Leaf::Local::MakeLeaf(ctx, value, kind, info)
 {
-    put node = Chunk::New(Ast::Leaf);
+    put node = Ctx::MemArNew(ctx, Ast::Leaf);
     put node.Ast::Leaf::VALUE = value;
     put node.Ast::Leaf::KIND  = kind;
     put node.Ast::Leaf::INFO  = info;
@@ -72,6 +72,7 @@ lab sub_expr;
     Lex::Expect(stream, ")");
 
     return Ast::Leaf::Local::MakeLeaf(
+    	ctx,
         expr, Ast::Leaf::Kind::SUBEXPR, info,
     );
 
@@ -90,12 +91,14 @@ lab array;
     Lex::Expect(stream, "]");
 
     return Ast::Leaf::Local::MakeLeaf(
+    	ctx,
         elems, Ast::Leaf::Kind::ARRAY, info,
     );
 
 
 lab char_lit;
     return Ast::Leaf::Local::MakeLeaf(
+    	ctx,
         Utils::Unescape(content).0, 
         Ast::Leaf::Kind::CHAR,
         info,
@@ -104,6 +107,7 @@ lab char_lit;
 
 lab string;
     return Ast::Leaf::Local::MakeLeaf(
+    	ctx,
         Utils::Unescape(Str::Copy(content)),
         Ast::Leaf::Kind::STRING,
         info,
@@ -112,6 +116,7 @@ lab string;
 
 lab call;
     return Ast::Leaf::Local::MakeLeaf(
+    	ctx,
         Ast::FnCall::Parse(stream, ctx, content),
         Ast::Leaf::Kind::CALL, info
     );
@@ -128,6 +133,7 @@ lab dec_lit;
 
 lab make_number_node;
     put node = Ast::Leaf::Local::MakeLeaf(
+    	ctx,
         number, Ast::Leaf::Kind::NUMBER, info
     );
     put node.Ast::Leaf::INT_LEN = Str::Len(content);
@@ -135,6 +141,7 @@ lab make_number_node;
 
 lab meta;
     return Ast::Leaf::Local::MakeLeaf(
+    	ctx,
         Str::Copy(content), Ast::Leaf::Kind::META, info
     );
 
@@ -338,7 +345,6 @@ fn Ast::Leaf::Void(node)
     put kind = node.Ast::Leaf::KIND;
     put value = node.Ast::Leaf::VALUE;
     Lex::VoidInfo(node.Ast::Leaf::INFO);
-    Chunk::Void(node);
 
     jump void_meta      ~ kind == Ast::Leaf::Kind::META;
     jump void_subexpr   ~ kind == Ast::Leaf::Kind::SUBEXPR;

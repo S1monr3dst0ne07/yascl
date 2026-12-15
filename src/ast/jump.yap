@@ -13,7 +13,7 @@ seq Ast::Jump
 
 fn Ast::Jump::Parse(stream, ctx)
 {
-    put node = Chunk::New(Ast::Jump);
+    put node = Ctx::MemArNew(ctx, Ast::Jump);
     Lex::Expect(stream, Config::JUMP());
     put node.Ast::Jump::TARGET = Str::Copy(Lex::PopCheck(stream, Lex::Kind::IDEN));
     put node.Ast::Jump::COND = Mem::NULL;
@@ -67,5 +67,4 @@ fn Ast::Jump::Void(node)
         Ast::Expr::Void(cond);
     lab skip;
 
-    Chunk::Void(node);
 }

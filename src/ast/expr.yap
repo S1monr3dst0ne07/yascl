@@ -86,7 +86,7 @@ fn Ast::Expr::Parse(stream, ctx)
         put right = Ast::Expr::Parse(stream, ctx);
     lab skip_right;
 
-    put node = Chunk::New(Ast::Expr);
+    put node = Ctx::MemArNew(ctx, Ast::Expr);
     put node.Ast::Expr::LEFT  = left;
     put node.Ast::Expr::RIGHT = right;
     put node.Ast::Expr::OP    = op;
@@ -305,5 +305,4 @@ lab only_leaf;
     Ast::Leaf::Void(node.Ast::Expr::LEFT);
 
     Lex::VoidInfo(node.Ast::Expr::INFO);
-    Chunk::Void(node);
 }

@@ -23,7 +23,7 @@ seq Ast::FnDef
 
 fn Ast::FnDef::Parse(stream, ctx)
 {
-    put node = Chunk::New(Ast::FnDef);
+    put node = Ctx::MemArNew(ctx, Ast::FnDef);
     
     Lex::Expect(stream, Config::FN());
     put node.Ast::FnDef::INFO = Lex::Info(stream);
@@ -181,6 +181,5 @@ fn Ast::FnDef::Void(node)
     Lex::VoidInfo(node.Ast::FnDef::INFO);
     Chunk::Void(node.Ast::FnDef::NAME);
     Ast::Block::Void(node.Ast::FnDef::BODY);
-    Chunk::Void(node);
 }
 

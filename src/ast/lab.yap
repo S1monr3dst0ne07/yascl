@@ -13,7 +13,7 @@ seq Ast::Lab
 
 fn Ast::Lab::Parse(stream, ctx)
 {
-    put node = Chunk::New(Ast::Lab);
+    put node = Ctx::MemArNew(ctx, Ast::Lab);
     Lex::Expect(stream, Config::LAB());
     put node.Ast::Lab::INFO = Lex::Info(stream);
     put node.Ast::Lab::NAME = Str::Copy(Lex::PopCheck(stream, Lex::Kind::IDEN));
@@ -51,5 +51,4 @@ fn Ast::Lab::Void(node)
 {
       Lex::VoidInfo(node.Ast::Lab::INFO);
     Chunk::Void    (node.Ast::Lab::NAME);
-    Chunk::Void    (node);
 }

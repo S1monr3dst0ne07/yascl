@@ -10,7 +10,7 @@ seq Ast::Return
 
 fn Ast::Return::Parse(stream, ctx)
 {
-    put node = Chunk::New(Ast::Return);
+    put node = Ctx::MemArNew(ctx, Ast::Return);
     Lex::Expect(stream, Config::RETURN());
     put node.Ast::Return::VALUE = Ast::Expr::Parse(stream, ctx);
     Lex::Expect(stream, ";");
@@ -33,5 +33,4 @@ fn Ast::Return::Compile(node, ctx)
 fn Ast::Return::Void(node)
 {
     Ast::Expr::Void(node.Ast::Return::VALUE);
-    Chunk::Void(node);
 }

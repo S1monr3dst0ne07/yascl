@@ -13,7 +13,7 @@ seq Ast::Static
 
 fn Ast::Static::Parse(stream, ctx)
 {
-    put node = Chunk::New(Ast::Static);
+    put node = Ctx::MemArNew(ctx, Ast::Static);
     Lex::Expect(stream, Config::STATIC());
     put node.Ast::Static::WORDS = Ast::Expr::Parse(stream, ctx);
     Lex::Expect(stream, "~");
@@ -47,6 +47,5 @@ fn Ast::Static::Void(node)
 {
     Ast::Expr::Void(node.Ast::Static::WORDS);
     Ast::Expr::Void(node.Ast::Static::EXPR);
-    Chunk::Void(node);
 }
 

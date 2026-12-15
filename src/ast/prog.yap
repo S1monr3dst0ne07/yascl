@@ -60,12 +60,11 @@ fn Ast::Prog::Parse(stream, ctx)
 
         // functions are taken by self.
         Dyn::Void(subprog.Ast::Prog::FNS);
-        Chunk::Void(subprog);
         jump loop;
         
     lab done;  
 
-    put meta = Chunk::New(Ast::Prog);
+    put meta = Ctx::MemArNew(ctx, Ast::Prog);
     put meta.Ast::Prog::FNS = fns;
     return meta;
 }
@@ -193,7 +192,6 @@ fn Ast::Prog::Void(node)
     lab done;
 
     Dyn::Void(fns);
-    Chunk::Void(node);
 }
 
 
