@@ -82,6 +82,8 @@ fn Arena::New(ar, word)
 fn Arena::Void(ar)
 {
 	put iter = ar.Arena::ROOT;
+	Chunk::Void(ar);
+
 	lab loop;
 		put next = iter.Arena::Region::NEXT;
 		Chunk::Void(iter);
