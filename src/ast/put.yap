@@ -13,13 +13,13 @@ seq Ast::Put
 }
 
 
-fn Ast::Put::Parse(stream, ctx)
+fn Ast::Put::Parse(stream)
 {
-    put node = Ctx::MemArNew(ctx, Ast::Put);
+    put node = Chunk::New(Ast::Put);
     Lex::Expect(stream, Config::PUT());
-    put node.Ast::Put::DST = Ast::Expr::Parse(stream, ctx);
+    put node.Ast::Put::DST = Ast::Expr::Parse(stream);
     Lex::Expect(stream, "=");
-    put node.Ast::Put::SRC = Ast::Expr::Parse(stream, ctx);
+    put node.Ast::Put::SRC = Ast::Expr::Parse(stream);
     Lex::Expect(stream, ";");
     return node;
 }
@@ -41,5 +41,12 @@ fn Ast::Put::Compile(node, ctx)
 {
     Ast::Expr::Load (node.Ast::Put::SRC, ctx);
     Ast::Expr::Store(node.Ast::Put::DST, ctx);
+}
+
+fn Ast::Put::Void(node)
+{
+    Ast::Expr::Void(node.Ast::Put::SRC);
+    Ast::Expr::Void(node.Ast::Put::DST);
+    Chunk::Void(node);
 }
 

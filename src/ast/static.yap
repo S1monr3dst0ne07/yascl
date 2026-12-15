@@ -11,13 +11,13 @@ seq Ast::Static
 
 
 
-fn Ast::Static::Parse(stream, ctx)
+fn Ast::Static::Parse(stream)
 {
-    put node = Ctx::MemArNew(ctx, Ast::Static);
+    put node = Chunk::New(Ast::Static);
     Lex::Expect(stream, Config::STATIC());
-    put node.Ast::Static::WORDS = Ast::Expr::Parse(stream, ctx);
+    put node.Ast::Static::WORDS = Ast::Expr::Parse(stream);
     Lex::Expect(stream, "~");
-    put node.Ast::Static::EXPR = Ast::Expr::Parse(stream, ctx);
+    put node.Ast::Static::EXPR = Ast::Expr::Parse(stream);
     Lex::Expect(stream, ";");
     return node;
 }
@@ -41,5 +41,12 @@ fn Ast::Static::Compile(node, ctx)
 fn Ast::Static::Collect(node, ctx)
 {
     Ast::Expr::Collect(node.Ast::Static::EXPR, ctx);
+}
+
+fn Ast::Static::Void(node)
+{
+    Ast::Expr::Void(node.Ast::Static::WORDS);
+    Ast::Expr::Void(node.Ast::Static::EXPR);
+    Chunk::Void(node);
 }
 

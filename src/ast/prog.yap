@@ -18,7 +18,7 @@ seq Ast::Prog
 
 fn Ast::Prog::Parse(stream, ctx)
 {
-    put fns = Ctx::MemDynCreate(ctx);
+    put fns = Dyn::Create();
 
     lab loop;
         jump done ~ Lex::Done(stream);
@@ -36,7 +36,7 @@ fn Ast::Prog::Parse(stream, ctx)
 
     
     lab fn;
-        put node = Ast::FnDef::Parse(stream, ctx);
+        put node = Ast::FnDef::Parse(stream);
         Dyn::Push(fns, node);
         jump loop;
 
@@ -58,10 +58,14 @@ fn Ast::Prog::Parse(stream, ctx)
         put subprog = Ast::Prog::File(path, ctx);
         Dyn::Merge(fns, subprog.Ast::Prog::FNS);
 
+        // functions are taken by self.
+        Dyn::Void(subprog.Ast::Prog::FNS);
+        Chunk::Void(subprog);
         jump loop;
+        
     lab done;  
 
-    put meta = Ctx::MemArNew(ctx, Ast::Prog);
+    put meta = Chunk::New(Ast::Prog);
     put meta.Ast::Prog::FNS = fns;
     return meta;
 }
@@ -125,9 +129,10 @@ fn Ast::Prog::ParseSeq(stream, ctx)
 
         jump skip_assign ~ Lex::TestNeg(stream, "=", Lex::Kind::SYMBOL);
             Lex::Expect(stream, "=");
-            put expr = Ast::Expr::Parse(stream, ctx);
+            put expr = Ast::Expr::Parse(stream);
             Ast::Expr::Resolve     (expr, ctx);
             put i = Ast::Expr::Eval(expr, ctx);
+            Ast::Expr::Void(expr);
         lab skip_assign;
 
         Str::Format(iden, "%s::%s", [name, field]);
@@ -170,6 +175,25 @@ fn Ast::Prog::Compile(node, ctx)
         Ast::FnDef::Compile(func, ctx);
         put i = i + 1;
     jump loop ~ i < Dyn::Size(fns);
+}
+
+fn Ast::Prog::Void(node)
+{
+    put fns = node.Ast::Prog::FNS;
+
+    put i = 0;
+    lab loop;
+        jump done ~ i == Dyn::Size(fns);
+        put func = Dyn::Ptr(fns).i;
+        put i = i + 1;
+
+        Ast::FnDef::Void(func);
+
+        jump loop;
+    lab done;
+
+    Dyn::Void(fns);
+    Chunk::Void(node);
 }
 
 

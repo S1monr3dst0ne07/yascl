@@ -32,9 +32,9 @@ seq Ast::Leaf::Kind
 }
 
 
-fn Ast::Leaf::Local::MakeLeaf(ctx, value, kind, info)
+fn Ast::Leaf::Local::MakeLeaf(value, kind, info)
 {
-    put node = Ctx::MemArNew(ctx, Ast::Leaf);
+    put node = Chunk::New(Ast::Leaf);
     put node.Ast::Leaf::VALUE = value;
     put node.Ast::Leaf::KIND  = kind;
     put node.Ast::Leaf::INFO  = info;
@@ -43,9 +43,9 @@ fn Ast::Leaf::Local::MakeLeaf(ctx, value, kind, info)
 
 
 
-fn Ast::Leaf::Parse(stream, ctx)
+fn Ast::Leaf::Parse(stream)
 {
-    put info = Ctx::MemArLexInfo(ctx, stream);
+    put info = Lex::Info(stream);
 
     jump error_unexpected ~ Lex::Test(stream, ";", Lex::Kind::END_OF_STATEMENT);
     jump error_unexpected ~ Lex::Test(stream, "}", Lex::Kind::PAREN);
@@ -68,21 +68,20 @@ fn Ast::Leaf::Parse(stream, ctx)
     jump meta;
 
 lab sub_expr;
-    put expr = Ast::Expr::Parse(stream, ctx);
+    put expr = Ast::Expr::Parse(stream);
     Lex::Expect(stream, ")");
 
     return Ast::Leaf::Local::MakeLeaf(
-    	ctx,
         expr, Ast::Leaf::Kind::SUBEXPR, info,
     );
 
 lab array;
-    put elems = Ctx::MemDynCreate(ctx);
+    put elems = Dyn::Create();
     
     lab array_loop;
         jump array_done ~ Lex::Test(stream, "]", Lex::Kind::PAREN);
 
-        Dyn::Push(elems, Ast::Expr::Parse(stream, ctx));
+        Dyn::Push(elems, Ast::Expr::Parse(stream));
 
         jump array_loop ~ Lex::TestNeg(stream, ",", Lex::Kind::SYMBOL);
         Lex::Expect(stream, ",");
@@ -91,14 +90,12 @@ lab array;
     Lex::Expect(stream, "]");
 
     return Ast::Leaf::Local::MakeLeaf(
-    	ctx,
         elems, Ast::Leaf::Kind::ARRAY, info,
     );
 
 
 lab char_lit;
     return Ast::Leaf::Local::MakeLeaf(
-    	ctx,
         Utils::Unescape(content).0, 
         Ast::Leaf::Kind::CHAR,
         info,
@@ -107,10 +104,7 @@ lab char_lit;
 
 lab string;
     return Ast::Leaf::Local::MakeLeaf(
-    	ctx,
-        Utils::Unescape(
-        	Ctx::MemArStrCopy(ctx, content)
-        ),
+        Utils::Unescape(Str::Copy(content)),
         Ast::Leaf::Kind::STRING,
         info,
     );
@@ -118,8 +112,7 @@ lab string;
 
 lab call;
     return Ast::Leaf::Local::MakeLeaf(
-    	ctx,
-        Ast::FnCall::Parse(stream, ctx, content),
+        Ast::FnCall::Parse(stream, content),
         Ast::Leaf::Kind::CALL, info
     );
 
@@ -135,7 +128,6 @@ lab dec_lit;
 
 lab make_number_node;
     put node = Ast::Leaf::Local::MakeLeaf(
-    	ctx,
         number, Ast::Leaf::Kind::NUMBER, info
     );
     put node.Ast::Leaf::INT_LEN = Str::Len(content);
@@ -143,10 +135,7 @@ lab make_number_node;
 
 lab meta;
     return Ast::Leaf::Local::MakeLeaf(
-    	ctx,
-        Ctx::MemArStrCopy(ctx, content), 
-        Ast::Leaf::Kind::META, 
-        info
+        Str::Copy(content), Ast::Leaf::Kind::META, info
     );
 
 
@@ -341,5 +330,58 @@ lab eval_const;
 lab eval_subexpr;
     return Ast::Expr::Eval(value, ctx);
 
+}
+
+
+fn Ast::Leaf::Void(node)
+{
+    put kind = node.Ast::Leaf::KIND;
+    put value = node.Ast::Leaf::VALUE;
+    Lex::VoidInfo(node.Ast::Leaf::INFO);
+    Chunk::Void(node);
+
+    jump void_meta      ~ kind == Ast::Leaf::Kind::META;
+    jump void_subexpr   ~ kind == Ast::Leaf::Kind::SUBEXPR;
+    jump void_var       ~ kind == Ast::Leaf::Kind::VAR;
+    jump void_call      ~ kind == Ast::Leaf::Kind::CALL;
+    jump void_const     ~ kind == Ast::Leaf::Kind::CONST;
+    jump void_string    ~ kind == Ast::Leaf::Kind::STRING;
+    jump void_array     ~ kind == Ast::Leaf::Kind::ARRAY;
+    jump done;
+
+lab void_meta;
+lab void_const;
+lab void_var;
+lab void_string;
+    // all of these are just string identifiers.
+
+    Chunk::Void(value);
+    jump done;
+
+lab void_subexpr;
+    Ast::Expr::Void(value);
+    jump done;
+
+lab void_call;
+    Ast::FnCall::Void(value);
+    jump done;
+
+lab void_array;
+    put i = 0;
+    lab array_loop;
+        jump array_done ~ i == Dyn::Size(value);
+        put elem = Dyn::Ptr(value).i;
+        put i = i + 1;
+
+        Ast::Expr::Void(elem);
+
+        jump array_loop;
+    lab array_done;
+
+    Dyn::Void(value);
+    jump done;
+
+
+lab done;
 }
 

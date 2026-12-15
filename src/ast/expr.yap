@@ -74,19 +74,19 @@ fn Ast::Expr::OpDecode(op)
 }
 
 
-fn Ast::Expr::Parse(stream, ctx)
+fn Ast::Expr::Parse(stream)
 {
-    put left = Ast::Leaf::Parse(stream, ctx);
+    put left = Ast::Leaf::Parse(stream);
     put right = Mem::NULL;
     put op = Ast::Expr::OpDecode(Lex::Peek(stream));
-    put info = Ctx::MemArLexInfo(ctx, stream);
+    put info = Lex::Info(stream);
 
     jump skip_right ~ op == Ast::Expr::Op::NONE;
         Lex::Pop(stream);
-        put right = Ast::Expr::Parse(stream, ctx);
+        put right = Ast::Expr::Parse(stream);
     lab skip_right;
 
-    put node = Ctx::MemArNew(ctx, Ast::Expr);
+    put node = Chunk::New(Ast::Expr);
     put node.Ast::Expr::LEFT  = left;
     put node.Ast::Expr::RIGHT = right;
     put node.Ast::Expr::OP    = op;
@@ -119,6 +119,9 @@ fn Ast::Expr::FloatLiteral(node)
     put frac_len = right.Ast::Leaf::INT_LEN;
 
     put value = Utils::FloatEncode(real, frac, frac_len);
+
+    // deallocate right hand size
+    Ast::Expr::Void(next);
 
     // update with new information
     put node.Ast::Expr::OP = Ast::Expr::Op::NONE;
@@ -292,3 +295,15 @@ lab only_leaf;
 
 }
 
+
+fn Ast::Expr::Void(node)
+{
+    jump only_leaf ~ (node.Ast::Expr::OP) == Ast::Expr::Op::NONE;
+
+    Ast::Expr::Void(node.Ast::Expr::RIGHT);
+lab only_leaf;
+    Ast::Leaf::Void(node.Ast::Expr::LEFT);
+
+    Lex::VoidInfo(node.Ast::Expr::INFO);
+    Chunk::Void(node);
+}

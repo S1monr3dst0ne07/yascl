@@ -74,24 +74,23 @@ fn Lex::Get(char)
 
 seq Lex::Info
 {
-    LINENO, // Int
-    PATH  , // Str
+    LINENO,  // Int
+    PATH,    // Str
 }
 
 seq Lex::Token
 {
     CONTENT, // Str
-    KIND   , // Lex::Kind
-    INFO   , // Lex::Info
+    KIND,    // Lex::Kind
+    INFO,    // Lex::Info
 }
 
 
 seq Lex::Streamer
 {
-    ARENA ,
     TOKENS, // Dyn<Lex::Token>
-    LIMIT , // Int
-    INDEX , // Int
+    LIMIT,  // Int
+    INDEX,  // Int
 }
 
 
@@ -129,11 +128,11 @@ fn Lex::Done(stream)
     return index == limit;
 }
 
-fn Lex::MakeInfoHere(arena, stream)
+fn Lex::Info(stream)
 {
     put token = Lex::PeekTok(stream);
     put info = token.Lex::Token::INFO;
-    put copy = Arena::New(arena, Lex::Info);
+    put copy = Chunk::New(Lex::Info);
     Mem::Cpy(copy, info, Lex::Info);
     return copy;
 }
@@ -177,17 +176,13 @@ fn Lex::Expect(stream, content)
     lab good;
 }
 
-seq Lex::Config
-{
-	TOK_BUFFER_LEN = 0x1000,
-}
 
 
 fn Lex::Tokenize(path)
 {
-    put src    = FS::Read(path);
+    put src = FS::Read(path);
     put tokens = Dyn::Create();
-	put arena  = Arena::Create(Lex::Config::TOK_BUFFER_LEN);
+
 
     put state_comment = Bool::FALSE;
     put state_string  = Bool::FALSE;
@@ -199,7 +194,7 @@ fn Lex::Tokenize(path)
     put curr_state_escape  = Bool::FALSE;
     put last_state_escape  = Bool::FALSE;
 
-    static Lex::Config::TOK_BUFFER_LEN ~ buffer;
+    static 4096 ~ buffer;
     put iter = buffer;
     
     put i = 0;
@@ -229,12 +224,12 @@ fn Lex::Tokenize(path)
         jump skip_emit ~ Bool::Not(emit);
             jump skip_push ~ last == Lex::Kind::NONE;
             jump skip_push ~ last == Lex::Kind::FORMAT;
-                put info = Arena::New(arena, Lex::Info);
+                put info = Chunk::New(Lex::Info);
                 put info.Lex::Info::LINENO = lineno;
                 put info.Lex::Info::PATH   = path;
 
-                put token = Arena::New(arena, Lex::Token);
-                put token.Lex::Token::CONTENT = Str::ArCopy(arena, buffer);
+                put token = Chunk::New(Lex::Token);
+                put token.Lex::Token::CONTENT = Str::Copy(buffer);
                 put token.Lex::Token::KIND    = last;
                 put token.Lex::Token::INFO    = info;
 
@@ -276,14 +271,13 @@ fn Lex::Tokenize(path)
         put last = kind;
     jump loop ~ char != '\0';
 
+    Chunk::Void(src);
 
     put stream = Chunk::New(Lex::Streamer);
-    put stream.Lex::Streamer::ARENA  = arena;
     put stream.Lex::Streamer::TOKENS = Dyn::Ptr(tokens);
     put stream.Lex::Streamer::LIMIT  = Dyn::Size(tokens);
     put stream.Lex::Streamer::INDEX  = 0;
 
-    Chunk::Void(src);
     Chunk::Void(tokens);
     return stream;
 }
@@ -292,8 +286,16 @@ fn Lex::Tokenize(path)
 
 fn Lex::VoidStream(stream)
 {
-    Arena::Void(stream.Lex::Streamer::ARENA );
-    Chunk::Void(stream.Lex::Streamer::TOKENS);
+    put toks  = stream.Lex::Streamer::TOKENS;
+    put limit = stream.Lex::Streamer::LIMIT;
+
+    put i = 0;
+    lab loop;
+        Lex::VoidToken(toks.i);
+        put i = i + 1;
+    jump loop ~ i < limit;
+
+    Chunk::Void(toks);
     Chunk::Void(stream);
 }
 
@@ -302,6 +304,12 @@ fn Lex::VoidInfo(info)
     Chunk::Void(info);
 }
 
+fn Lex::VoidToken(token)
+{
+    Lex::VoidInfo(token.Lex::Token::INFO);
+    Chunk::Void(token.Lex::Token::CONTENT);
+    Chunk::Void(token);
+}
 
 
 

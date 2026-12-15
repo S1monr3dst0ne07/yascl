@@ -11,14 +11,12 @@ seq Ast::Lab
 }
 
 
-fn Ast::Lab::Parse(stream, ctx)
+fn Ast::Lab::Parse(stream)
 {
-    put node = Ctx::MemArNew(ctx, Ast::Lab);
+    put node = Chunk::New(Ast::Lab);
     Lex::Expect(stream, Config::LAB());
-    put node.Ast::Lab::INFO = Ctx::MemArLexInfo(ctx, stream);
-    put node.Ast::Lab::NAME = Ctx::MemArStrCopy(ctx, 
-    	Lex::PopCheck(stream, Lex::Kind::IDEN)
-    );
+    put node.Ast::Lab::INFO = Lex::Info(stream);
+    put node.Ast::Lab::NAME = Str::Copy(Lex::PopCheck(stream, Lex::Kind::IDEN));
     Lex::Expect(stream, ";");
     return node;
 }
@@ -49,3 +47,8 @@ lab already_defined_error;
 lab done;
 }
 
+fn Ast::Lab::Void(node)
+{
+    Chunk::Void(node.Ast::Lab::NAME);
+    Chunk::Void(node);
+}

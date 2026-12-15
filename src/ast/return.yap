@@ -8,11 +8,11 @@ seq Ast::Return
 }
 
 
-fn Ast::Return::Parse(stream, ctx)
+fn Ast::Return::Parse(stream)
 {
-    put node = Ctx::MemArNew(ctx, Ast::Return);
+    put node = Chunk::New(Ast::Return);
     Lex::Expect(stream, Config::RETURN());
-    put node.Ast::Return::VALUE = Ast::Expr::Parse(stream, ctx);
+    put node.Ast::Return::VALUE = Ast::Expr::Parse(stream);
     Lex::Expect(stream, ";");
     return node;
 }
@@ -30,3 +30,8 @@ fn Ast::Return::Compile(node, ctx)
     IR::Emit(ctx, IR::Op::LEAVE);
 }
 
+fn Ast::Return::Void(node)
+{
+    Ast::Expr::Void(node.Ast::Return::VALUE);
+    Chunk::Void(node);
+}

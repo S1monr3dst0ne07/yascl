@@ -96,12 +96,13 @@ fn main(argc, argv)
     print("Compilation successful\n");
     Ctx::Output(ctx, opt.Options::OUTPUT);
 
+    Ast::Prog::Void(root);
     Ctx::VoidGlobal(ctx);
     Chunk::Void(opt.Options::SOURCE);
     Chunk::Void(opt.Options::OUTPUT);
 
     //dump_ht("consts.txt", "%s: %d\n", ctx.Ctx::Global::CONSTS);
-    dump_heap("core");
+    //dump_heap("core");
 
     maybe_run(opt);
 }

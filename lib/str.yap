@@ -3,7 +3,6 @@
 use "lib/mem.yap"
 use "lib/chunk.yap"
 use "lib/float.yap"
-use "lib/arena.yap"
 
 fn Str::Len(str)
 {
@@ -40,13 +39,6 @@ fn Str::Copy(str)
 {
     put len = Str::Len(str)+1;
     put new = Chunk::New(len);
-    Mem::Cpy(new, str, len);
-    return new;
-}
-fn Str::ArCopy(ar, str)
-{
-    put len = Str::Len(str)+1;
-    put new = Arena::New(ar, len);
     Mem::Cpy(new, str, len);
     return new;
 }

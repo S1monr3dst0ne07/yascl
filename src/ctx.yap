@@ -13,9 +13,6 @@ seq Ctx::Global
     IR_ITER,  // IR::Node
     OUTPUT,   // buffer for output binary
 
-    ARENA,    // arena for ast nodes
-    DYN_POOL, // list of lists for voiding
-
     PATCH_MAIN, // address of main call in header stub
     PATCH_FILE_SIZE,
     PATCH_MEM_SIZE,
@@ -45,34 +42,6 @@ seq Ctx::Local
     VARS,
     ALLOCER,
 }
-
-
-
-//  --- arena/pool memory helper functions ---
-fn Ctx::MemArNew(ctx, words)
-{
-	put arena = ctx.Ctx::Global::ARENA;
-	return Arena::New(arena, words);
-}
-fn Ctx::MemArStrCopy(ctx, str)
-{
-	put arena = ctx.Ctx::Global::ARENA;
-	return Str::ArCopy(arena, str);
-}
-fn Ctx::MemArLexInfo(ctx, stream)
-{
-	put arena = ctx.Ctx::Global::ARENA;
-	return Lex::MakeInfoHere(arena, stream);
-}
-fn Ctx::MemDynCreate(ctx)
-{
-	put new = Dyn::Create();
-	Dyn::Push(ctx.Ctx::Global::DYN_POOL, new);
-	return new;
-}
-
-
-
 
 fn Ctx::LinkLocal(ctx)
     // replaces ARG field in IR::Node for jumps,
@@ -147,9 +116,6 @@ fn Ctx::MakeGlobal()
     put ctx.Ctx::Global::IR_ROOT = ir_root;
     put ctx.Ctx::Global::IR_ITER = ir_root;
     put ctx.Ctx::Global::OUTPUT  = Dyn::Create(); 
-
-    put ctx.Ctx::Global::ARENA    = Arena::Create(0x100000);
-    put ctx.Ctx::Global::DYN_POOL = Dyn::Create();
 
     put ctx.Ctx::Global::DEF_TABLE  = HT::Create();
     put ctx.Ctx::Global::CALL_TABLE = Dyn::Create();
@@ -228,28 +194,9 @@ fn Ctx::VoidPaths(paths)
     HT::Void(paths);
 }
 
-fn Ctx::VoidGlobalDynPool(ctx)
-{
-	put dyn_pool = ctx.Ctx::Global::DYN_POOL;
-	put i = 0;
-
-	lab loop;
-		jump done ~ i == Dyn::Size(dyn_pool);
-
-		Dyn::Void(Dyn::Ptr(dyn_pool).i);
-
-		put i = i + 1;
-		jump loop;
-	lab done;
-}
-
 fn Ctx::VoidGlobal(ctx)
 {
     IR::Void(ctx);
-    Ctx::VoidGlobalDynPool(ctx);
-
-    Arena::Void(ctx.Ctx::Global::ARENA);
-      Dyn::Void(ctx.Ctx::Global::DYN_POOL);
 
     Ctx::VoidPaths(ctx.Ctx::Global::PATHS     );
      HT::Void     (ctx.Ctx::Global::CONSTS    );
