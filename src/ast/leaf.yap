@@ -77,7 +77,7 @@ lab sub_expr;
     );
 
 lab array;
-    put elems = Dyn::Create();
+    put elems = Ctx::MemDynCreate(ctx);
     
     lab array_loop;
         jump array_done ~ Lex::Test(stream, "]", Lex::Kind::PAREN);
@@ -108,7 +108,9 @@ lab char_lit;
 lab string;
     return Ast::Leaf::Local::MakeLeaf(
     	ctx,
-        Utils::Unescape(Str::Copy(content)),
+        Utils::Unescape(
+        	Ctx::MemArStrCopy(ctx, content)
+        ),
         Ast::Leaf::Kind::STRING,
         info,
     );
@@ -142,7 +144,9 @@ lab make_number_node;
 lab meta;
     return Ast::Leaf::Local::MakeLeaf(
     	ctx,
-        Str::Copy(content), Ast::Leaf::Kind::META, info
+        Ctx::MemArStrCopy(ctx, content), 
+        Ast::Leaf::Kind::META, 
+        info
     );
 
 
@@ -346,22 +350,9 @@ fn Ast::Leaf::Void(node)
     put value = node.Ast::Leaf::VALUE;
     Lex::VoidInfo(node.Ast::Leaf::INFO);
 
-    jump void_meta      ~ kind == Ast::Leaf::Kind::META;
     jump void_subexpr   ~ kind == Ast::Leaf::Kind::SUBEXPR;
-    jump void_var       ~ kind == Ast::Leaf::Kind::VAR;
     jump void_call      ~ kind == Ast::Leaf::Kind::CALL;
-    jump void_const     ~ kind == Ast::Leaf::Kind::CONST;
-    jump void_string    ~ kind == Ast::Leaf::Kind::STRING;
     jump void_array     ~ kind == Ast::Leaf::Kind::ARRAY;
-    jump done;
-
-lab void_meta;
-lab void_const;
-lab void_var;
-lab void_string;
-    // all of these are just string identifiers.
-
-    Chunk::Void(value);
     jump done;
 
 lab void_subexpr;
@@ -384,7 +375,6 @@ lab void_array;
         jump array_loop;
     lab array_done;
 
-    Dyn::Void(value);
     jump done;
 
 

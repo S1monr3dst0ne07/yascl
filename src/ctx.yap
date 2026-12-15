@@ -46,10 +46,18 @@ seq Ctx::Local
     ALLOCER,
 }
 
+
+
+//  --- arena memory helper functions ---
 fn Ctx::MemArNew(ctx, words)
 {
 	put arena = ctx.Ctx::Global::ARENA;
 	return Arena::New(arena, words);
+}
+fn Ctx::MemArStrCopy(ctx, str)
+{
+	put arena = ctx.Ctx::Global::ARENA;
+	return Str::ArCopy(arena, str);
 }
 fn Ctx::MemDynCreate(ctx)
 {
@@ -57,6 +65,9 @@ fn Ctx::MemDynCreate(ctx)
 	Dyn::Push(ctx.Ctx::Global::DYN_POOL, new);
 	return new;
 }
+
+
+
 
 fn Ctx::LinkLocal(ctx)
     // replaces ARG field in IR::Node for jumps,
@@ -212,9 +223,25 @@ fn Ctx::VoidPaths(paths)
     HT::Void(paths);
 }
 
+fn Ctx::VoidGlobalDynPool(ctx)
+{
+	put dyn_pool = ctx.Ctx::Global::DYN_POOL;
+	put i = 0;
+
+	lab loop;
+		jump done ~ i == Dyn::Size(dyn_pool);
+
+		Dyn::Void(Dyn::Ptr(dyn_pool).i);
+
+		put i = i + 1;
+		jump loop;
+	lab done;
+}
+
 fn Ctx::VoidGlobal(ctx)
 {
     IR::Void(ctx);
+    Ctx::VoidGlobalDynPool(ctx);
 
     Arena::Void(ctx.Ctx::Global::ARENA);
       Dyn::Void(ctx.Ctx::Global::DYN_POOL);
