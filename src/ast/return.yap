@@ -32,5 +32,4 @@ fn Ast::Return::Compile(node, ctx)
 
 fn Ast::Return::Void(node)
 {
-    Ast::Expr::Void(node.Ast::Return::VALUE);
 }

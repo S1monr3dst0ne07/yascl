@@ -31,5 +31,4 @@ fn Ast::Inplace::Compile(node, ctx)
 
 fn Ast::Inplace::Void(node)
 {
-    Ast::Expr::Void(node.Ast::Inplace::EXPR);
 }

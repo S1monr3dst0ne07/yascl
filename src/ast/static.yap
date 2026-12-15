@@ -45,7 +45,5 @@ fn Ast::Static::Collect(node, ctx)
 
 fn Ast::Static::Void(node)
 {
-    Ast::Expr::Void(node.Ast::Static::WORDS);
-    Ast::Expr::Void(node.Ast::Static::EXPR);
 }
 

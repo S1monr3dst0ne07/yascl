@@ -61,10 +61,4 @@ lab done;
 fn Ast::Jump::Void(node)
 {
     Chunk::Void(node.Ast::Jump::TARGET);
-
-    put cond = node.Ast::Jump::COND;
-    jump skip ~ cond == Mem::NULL;
-        Ast::Expr::Void(cond);
-    lab skip;
-
 }

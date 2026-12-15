@@ -12,7 +12,7 @@ fn Ast::FnCall::Parse(stream, ctx, name)
 {
     put info = Ctx::MemArLexInfo(ctx, stream);
     Lex::Expect(stream, "(");
-    put params = Dyn::Create();
+    put params = Ctx::MemDynCreate(ctx);
     
     lab loop;
         jump done ~ Lex::Test(stream, ")", Lex::Kind::PAREN);
@@ -25,7 +25,7 @@ fn Ast::FnCall::Parse(stream, ctx, name)
 
     Lex::Expect(stream, ")");
     put node = Ctx::MemArNew(ctx, Ast::FnCall);
-    put node.Ast::FnCall::NAME   = Str::Copy(name);
+    put node.Ast::FnCall::NAME   = Ctx::MemArStrCopy(ctx, name);
     put node.Ast::FnCall::PARAMS = params;
     put node.Ast::FnCall::INFO   = info;
 
@@ -83,29 +83,6 @@ fn Ast::FnCall::Load(node, ctx)
 
 
 lab done;
-}
-
-
-
-
-fn Ast::FnCall::Void(node)
-{
-    put params       = node.Ast::FnCall::PARAMS;
-    put params_count = Dyn::Size(params);
-    put params_ptr   = Dyn::Ptr (params);
-
-    put i = 0;
-    lab loop;
-        jump done ~ i == params_count;
-        put param = params_ptr.i;
-        put i = i + 1;
-
-        Ast::Expr::Void(param);
-        jump loop;
-    lab done;
-
-    Dyn::Void    (node.Ast::FnCall::PARAMS);
-    Chunk::Void  (node.Ast::FnCall::NAME  );
 }
 
 
