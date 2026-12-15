@@ -49,6 +49,7 @@ lab done;
 
 fn Ast::Lab::Void(node)
 {
-    Chunk::Void(node.Ast::Lab::NAME);
-    Chunk::Void(node);
+      Lex::VoidInfo(node.Ast::Lab::INFO);
+    Chunk::Void    (node.Ast::Lab::NAME);
+    Chunk::Void    (node);
 }
