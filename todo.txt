@@ -1,10 +1,5 @@
 
 - compiler
-	- refactor backend
-
-    - fast heap -> fix memory leaks
-		- https://github.com/CCareaga/heap_allocator.git
-
     - next cycle
 		- alloca
     	- unary minus
