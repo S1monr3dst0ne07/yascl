@@ -11,7 +11,7 @@ seq Ast::Jump
 }
 
 
-fn Ast::Jump::Parse(stream)
+fn Ast::Jump::Parse(stream, ctx)
 {
     put node = Chunk::New(Ast::Jump);
     Lex::Expect(stream, Config::JUMP());
@@ -20,7 +20,7 @@ fn Ast::Jump::Parse(stream)
 
     jump skip_cond ~ Lex::TestNeg(stream, "~", Lex::Kind::SYMBOL);
         Lex::Expect(stream, "~");
-        put node.Ast::Jump::COND = Ast::Expr::Parse(stream);
+        put node.Ast::Jump::COND = Ast::Expr::Parse(stream, ctx);
     lab skip_cond;
 
     Lex::Expect(stream, ";");

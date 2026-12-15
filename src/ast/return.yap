@@ -8,11 +8,11 @@ seq Ast::Return
 }
 
 
-fn Ast::Return::Parse(stream)
+fn Ast::Return::Parse(stream, ctx)
 {
     put node = Chunk::New(Ast::Return);
     Lex::Expect(stream, Config::RETURN());
-    put node.Ast::Return::VALUE = Ast::Expr::Parse(stream);
+    put node.Ast::Return::VALUE = Ast::Expr::Parse(stream, ctx);
     Lex::Expect(stream, ";");
     return node;
 }

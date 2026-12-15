@@ -36,7 +36,7 @@ fn Ast::Prog::Parse(stream, ctx)
 
     
     lab fn;
-        put node = Ast::FnDef::Parse(stream);
+        put node = Ast::FnDef::Parse(stream, ctx);
         Dyn::Push(fns, node);
         jump loop;
 
@@ -129,7 +129,7 @@ fn Ast::Prog::ParseSeq(stream, ctx)
 
         jump skip_assign ~ Lex::TestNeg(stream, "=", Lex::Kind::SYMBOL);
             Lex::Expect(stream, "=");
-            put expr = Ast::Expr::Parse(stream);
+            put expr = Ast::Expr::Parse(stream, ctx);
             Ast::Expr::Resolve     (expr, ctx);
             put i = Ast::Expr::Eval(expr, ctx);
             Ast::Expr::Void(expr);

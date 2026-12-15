@@ -11,7 +11,7 @@ seq Ast::Lab
 }
 
 
-fn Ast::Lab::Parse(stream)
+fn Ast::Lab::Parse(stream, ctx)
 {
     put node = Chunk::New(Ast::Lab);
     Lex::Expect(stream, Config::LAB());

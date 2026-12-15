@@ -8,7 +8,7 @@ seq Ast::FnCall
     INFO,   // LexInfo
 }
 
-fn Ast::FnCall::Parse(stream, name)
+fn Ast::FnCall::Parse(stream, ctx, name)
 {
     put info = Lex::Info(stream);
     Lex::Expect(stream, "(");
@@ -16,7 +16,7 @@ fn Ast::FnCall::Parse(stream, name)
     
     lab loop;
         jump done ~ Lex::Test(stream, ")", Lex::Kind::PAREN);
-        Dyn::Push(params, Ast::Expr::Parse(stream));
+        Dyn::Push(params, Ast::Expr::Parse(stream, ctx));
         
         jump loop ~ Lex::TestNeg(stream, ",", Lex::Kind::SYMBOL);
             Lex::Expect(stream, ",");

@@ -21,7 +21,7 @@ seq Ast::FnDef
 
 
 
-fn Ast::FnDef::Parse(stream)
+fn Ast::FnDef::Parse(stream, ctx)
 {
     put node = Chunk::New(Ast::FnDef);
     
@@ -46,7 +46,7 @@ fn Ast::FnDef::Parse(stream)
 
     
     Lex::Expect(stream, ")");
-    put node.Ast::FnDef::BODY = Ast::Block::Parse(stream);
+    put node.Ast::FnDef::BODY = Ast::Block::Parse(stream, ctx);
 
     jump param_count_warning ~ Dyn::Size(params) > Config::PARAM_LIMIT;
     return node;

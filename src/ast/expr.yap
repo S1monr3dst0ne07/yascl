@@ -74,16 +74,16 @@ fn Ast::Expr::OpDecode(op)
 }
 
 
-fn Ast::Expr::Parse(stream)
+fn Ast::Expr::Parse(stream, ctx)
 {
-    put left = Ast::Leaf::Parse(stream);
+    put left = Ast::Leaf::Parse(stream, ctx);
     put right = Mem::NULL;
     put op = Ast::Expr::OpDecode(Lex::Peek(stream));
     put info = Lex::Info(stream);
 
     jump skip_right ~ op == Ast::Expr::Op::NONE;
         Lex::Pop(stream);
-        put right = Ast::Expr::Parse(stream);
+        put right = Ast::Expr::Parse(stream, ctx);
     lab skip_right;
 
     put node = Chunk::New(Ast::Expr);

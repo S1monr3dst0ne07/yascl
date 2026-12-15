@@ -40,7 +40,7 @@ fn Ast::Block::Local::MakeNode(mesa, kind)
 }
 
 
-fn Ast::Block::ParseNode(stream)
+fn Ast::Block::ParseNode(stream, ctx)
 {
     put token_prefix = Lex::PeekTok(stream);
     put prefix = token_prefix.Lex::Token::CONTENT;
@@ -54,39 +54,39 @@ fn Ast::Block::ParseNode(stream)
 
 
     lab kind_put; return Ast::Block::Local::MakeNode(
-        Ast::Put::Parse(stream), 
+        Ast::Put::Parse(stream, ctx), 
         Ast::Block::Kind::PUT
     );
 
     lab kind_return; return Ast::Block::Local::MakeNode(
-        Ast::Return::Parse(stream), 
+        Ast::Return::Parse(stream, ctx), 
         Ast::Block::Kind::RETURN
     );
 
     lab kind_lab; return Ast::Block::Local::MakeNode(
-        Ast::Lab::Parse(stream), 
+        Ast::Lab::Parse(stream, ctx), 
         Ast::Block::Kind::LAB
     );
 
     lab kind_jump; return Ast::Block::Local::MakeNode(
-        Ast::Jump::Parse(stream), 
+        Ast::Jump::Parse(stream, ctx), 
         Ast::Block::Kind::JUMP
     );
 
     lab kind_static; return Ast::Block::Local::MakeNode(
-        Ast::Static::Parse(stream), 
+        Ast::Static::Parse(stream, ctx), 
         Ast::Block::Kind::STATIC
     );
 
     lab kind_inplace; return Ast::Block::Local::MakeNode(
-        Ast::Inplace::Parse(stream), 
+        Ast::Inplace::Parse(stream, ctx), 
         Ast::Block::Kind::INPLACE
     );
 
 }
 
 
-fn Ast::Block::Parse(stream)
+fn Ast::Block::Parse(stream, ctx)
 {
     Lex::Expect(stream, "{");
 
@@ -94,7 +94,7 @@ fn Ast::Block::Parse(stream)
     lab loop;
         jump done ~ Lex::Test(stream, "}", Lex::Kind::PAREN);
 
-        Dyn::Push(nodes, Ast::Block::ParseNode(stream));
+        Dyn::Push(nodes, Ast::Block::ParseNode(stream, ctx));
 
         jump loop;
     lab done;

@@ -43,7 +43,7 @@ fn Ast::Leaf::Local::MakeLeaf(value, kind, info)
 
 
 
-fn Ast::Leaf::Parse(stream)
+fn Ast::Leaf::Parse(stream, ctx)
 {
     put info = Lex::Info(stream);
 
@@ -68,7 +68,7 @@ fn Ast::Leaf::Parse(stream)
     jump meta;
 
 lab sub_expr;
-    put expr = Ast::Expr::Parse(stream);
+    put expr = Ast::Expr::Parse(stream, ctx);
     Lex::Expect(stream, ")");
 
     return Ast::Leaf::Local::MakeLeaf(
@@ -81,7 +81,7 @@ lab array;
     lab array_loop;
         jump array_done ~ Lex::Test(stream, "]", Lex::Kind::PAREN);
 
-        Dyn::Push(elems, Ast::Expr::Parse(stream));
+        Dyn::Push(elems, Ast::Expr::Parse(stream, ctx));
 
         jump array_loop ~ Lex::TestNeg(stream, ",", Lex::Kind::SYMBOL);
         Lex::Expect(stream, ",");
@@ -112,7 +112,7 @@ lab string;
 
 lab call;
     return Ast::Leaf::Local::MakeLeaf(
-        Ast::FnCall::Parse(stream, content),
+        Ast::FnCall::Parse(stream, ctx, content),
         Ast::Leaf::Kind::CALL, info
     );
 
