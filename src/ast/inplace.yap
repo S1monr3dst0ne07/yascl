@@ -28,7 +28,3 @@ fn Ast::Inplace::Compile(node, ctx)
     Ast::Expr::Load(node.Ast::Inplace::EXPR, ctx);
 }
 
-
-fn Ast::Inplace::Void(node)
-{
-}

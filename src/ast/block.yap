@@ -96,7 +96,7 @@ fn Ast::Block::Parse(stream, ctx)
 {
     Lex::Expect(stream, "{");
 
-    put nodes = Dyn::Create();
+    put nodes = Ctx::MemDynCreate(ctx);
     lab loop;
         jump done ~ Lex::Test(stream, "}", Lex::Kind::PAREN);
 
@@ -224,47 +224,6 @@ fn Ast::Block::CollectNode(node, ctx)
     
     lab kind_put;     Ast::Put::Collect(subnode, ctx);     jump done;
     lab kind_static;  Ast::Static::Collect(subnode, ctx);  jump done;
-    
-    lab done;
-}
-
-
-fn Ast::Block::Void(meta)
-{
-    put nodes = meta.Ast::Block::NODES;
-
-    put i = 0;
-    lab loop;
-        jump done ~ i == Dyn::Size(nodes);
-
-        put node = Dyn::Ptr(nodes).i;
-        Ast::Block::VoidNode(node);
-        put i = i + 1;
-
-        jump loop;
-    lab done;
-
-    Dyn::Void(nodes);
-}
-fn Ast::Block::VoidNode(node)
-{
-    put kind    = node.Ast::Block::Node::KIND;
-    put subnode = node.Ast::Block::Node::MESA;
-
-    jump kind_put     ~ kind == Ast::Block::Kind::PUT;
-    jump kind_return  ~ kind == Ast::Block::Kind::RETURN;
-    jump kind_jump    ~ kind == Ast::Block::Kind::JUMP;
-    jump kind_lab     ~ kind == Ast::Block::Kind::LAB;
-    jump kind_static  ~ kind == Ast::Block::Kind::STATIC;
-    jump kind_inplace ~ kind == Ast::Block::Kind::INPLACE;
-    jump done;
-    
-    lab kind_put;     Ast::Put::Void    (subnode); jump done;
-    lab kind_return;  Ast::Return::Void (subnode); jump done;
-    lab kind_jump;    Ast::Jump::Void   (subnode); jump done;
-    lab kind_lab;     Ast::Lab::Void    (subnode); jump done;
-    lab kind_static;  Ast::Static::Void (subnode); jump done;
-    lab kind_inplace; Ast::Inplace::Void(subnode); jump done;
     
     lab done;
 }

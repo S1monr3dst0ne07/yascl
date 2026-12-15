@@ -15,7 +15,9 @@ fn Ast::Jump::Parse(stream, ctx)
 {
     put node = Ctx::MemArNew(ctx, Ast::Jump);
     Lex::Expect(stream, Config::JUMP());
-    put node.Ast::Jump::TARGET = Str::Copy(Lex::PopCheck(stream, Lex::Kind::IDEN));
+    put node.Ast::Jump::TARGET = Ctx::MemArStrCopy(
+    	ctx, Lex::PopCheck(stream, Lex::Kind::IDEN)
+    );
     put node.Ast::Jump::COND = Mem::NULL;
 
     jump skip_cond ~ Lex::TestNeg(stream, "~", Lex::Kind::SYMBOL);
@@ -58,7 +60,3 @@ lab done;
     Dyn::Push(local.Ctx::Local::JMP_TABLE, node);
 }
 
-fn Ast::Jump::Void(node)
-{
-    Chunk::Void(node.Ast::Jump::TARGET);
-}

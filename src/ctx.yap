@@ -148,7 +148,7 @@ fn Ctx::MakeGlobal()
     put ctx.Ctx::Global::IR_ITER = ir_root;
     put ctx.Ctx::Global::OUTPUT  = Dyn::Create(); 
 
-    put ctx.Ctx::Global::ARENA    = Arena::Create(0x1000);
+    put ctx.Ctx::Global::ARENA    = Arena::Create(0x100000);
     put ctx.Ctx::Global::DYN_POOL = Dyn::Create();
 
     put ctx.Ctx::Global::DEF_TABLE  = HT::Create();

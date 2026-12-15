@@ -18,7 +18,7 @@ seq Ast::Prog
 
 fn Ast::Prog::Parse(stream, ctx)
 {
-    put fns = Dyn::Create();
+    put fns = Ctx::MemDynCreate(ctx);
 
     lab loop;
         jump done ~ Lex::Done(stream);
@@ -58,10 +58,7 @@ fn Ast::Prog::Parse(stream, ctx)
         put subprog = Ast::Prog::File(path, ctx);
         Dyn::Merge(fns, subprog.Ast::Prog::FNS);
 
-        // functions are taken by self.
-        Dyn::Void(subprog.Ast::Prog::FNS);
         jump loop;
-        
     lab done;  
 
     put meta = Ctx::MemArNew(ctx, Ast::Prog);
@@ -173,24 +170,6 @@ fn Ast::Prog::Compile(node, ctx)
         Ast::FnDef::Compile(func, ctx);
         put i = i + 1;
     jump loop ~ i < Dyn::Size(fns);
-}
-
-fn Ast::Prog::Void(node)
-{
-    put fns = node.Ast::Prog::FNS;
-
-    put i = 0;
-    lab loop;
-        jump done ~ i == Dyn::Size(fns);
-        put func = Dyn::Ptr(fns).i;
-        put i = i + 1;
-
-        Ast::FnDef::Void(func);
-
-        jump loop;
-    lab done;
-
-    Dyn::Void(fns);
 }
 
 

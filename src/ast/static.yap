@@ -43,7 +43,3 @@ fn Ast::Static::Collect(node, ctx)
     Ast::Expr::Collect(node.Ast::Static::EXPR, ctx);
 }
 
-fn Ast::Static::Void(node)
-{
-}
-

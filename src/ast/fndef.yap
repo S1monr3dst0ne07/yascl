@@ -26,15 +26,16 @@ fn Ast::FnDef::Parse(stream, ctx)
     put node = Ctx::MemArNew(ctx, Ast::FnDef);
     
     Lex::Expect(stream, Config::FN());
+    put fn_name = Lex::PopCheck(stream, Lex::Kind::IDEN);
     put node.Ast::FnDef::INFO = Ctx::MemArLexInfo(ctx, stream);
-    put node.Ast::FnDef::NAME = Str::Copy(Lex::PopCheck(stream, Lex::Kind::IDEN));
+    put node.Ast::FnDef::NAME = Ctx::MemArStrCopy(ctx, fn_name);
     Lex::Expect(stream, "(");
 
-
-    put params = Dyn::Create();
+    put params = Ctx::MemDynCreate(ctx);
     lab loop;
         jump done ~ Lex::Test(stream, ")", Lex::Kind::PAREN);
-        Dyn::Push(params, Str::Copy(Lex::PopCheck(stream, Lex::Kind::IDEN)));
+        put param_name = Lex::PopCheck(stream, Lex::Kind::IDEN);
+        Dyn::Push(params, Ctx::MemArStrCopy(ctx, param_name));
 
         jump loop ~ Lex::TestNeg(stream, ",", Lex::Kind::SYMBOL);
 
@@ -161,24 +162,5 @@ fn Ast::FnDef::Collect(node, ctx)
 
     put body = node.Ast::FnDef::BODY;
     Ast::Block::Collect(body, ctx);
-}
-
-fn Ast::FnDef::Void(node)
-{
-    put params = node.Ast::FnDef::PARAMS;
-    put i = 0;
-    lab loop;
-        jump done ~ i == Dyn::Size(params);
-        put param_name = Dyn::Ptr(params).i;
-
-        Chunk::Void(param_name);
-        
-        put i = i + 1;
-        jump loop;
-    lab done;
-    
-    Dyn::Void(node.Ast::FnDef::PARAMS);
-    Chunk::Void(node.Ast::FnDef::NAME);
-    Ast::Block::Void(node.Ast::FnDef::BODY);
 }
 

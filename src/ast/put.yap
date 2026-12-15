@@ -43,7 +43,3 @@ fn Ast::Put::Compile(node, ctx)
     Ast::Expr::Store(node.Ast::Put::DST, ctx);
 }
 
-fn Ast::Put::Void(node)
-{
-}
-

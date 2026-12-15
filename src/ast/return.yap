@@ -30,6 +30,3 @@ fn Ast::Return::Compile(node, ctx)
     IR::Emit(ctx, IR::Op::LEAVE);
 }
 
-fn Ast::Return::Void(node)
-{
-}
