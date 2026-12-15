@@ -369,6 +369,7 @@ lab asm_shl;
 
 lab asm_load_param;
     put passing_reg  = passing_regs.arg;
+    jump loop ~ Enc::Regs::RAX == passing_reg;
     Enc::MOV_RM64_R64(ctx, Enc::Regs::RAX, passing_reg, Enc::Mode::NORMAL);
     jump loop;
 
