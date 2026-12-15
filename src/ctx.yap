@@ -48,7 +48,7 @@ seq Ctx::Local
 
 
 
-//  --- arena memory helper functions ---
+//  --- arena/pool memory helper functions ---
 fn Ctx::MemArNew(ctx, words)
 {
 	put arena = ctx.Ctx::Global::ARENA;
@@ -58,6 +58,11 @@ fn Ctx::MemArStrCopy(ctx, str)
 {
 	put arena = ctx.Ctx::Global::ARENA;
 	return Str::ArCopy(arena, str);
+}
+fn Ctx::MemArLexInfo(ctx, stream)
+{
+	put arena = ctx.Ctx::Global::ARENA;
+	return Lex::MakeInfoHere(arena, stream);
 }
 fn Ctx::MemDynCreate(ctx)
 {

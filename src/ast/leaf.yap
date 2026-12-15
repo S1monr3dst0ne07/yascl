@@ -45,7 +45,7 @@ fn Ast::Leaf::Local::MakeLeaf(ctx, value, kind, info)
 
 fn Ast::Leaf::Parse(stream, ctx)
 {
-    put info = Lex::Info(stream);
+    put info = Ctx::MemArLexInfo(ctx, stream);
 
     jump error_unexpected ~ Lex::Test(stream, ";", Lex::Kind::END_OF_STATEMENT);
     jump error_unexpected ~ Lex::Test(stream, "}", Lex::Kind::PAREN);
@@ -348,7 +348,6 @@ fn Ast::Leaf::Void(node)
 {
     put kind = node.Ast::Leaf::KIND;
     put value = node.Ast::Leaf::VALUE;
-    Lex::VoidInfo(node.Ast::Leaf::INFO);
 
     jump void_subexpr   ~ kind == Ast::Leaf::Kind::SUBEXPR;
     jump void_call      ~ kind == Ast::Leaf::Kind::CALL;

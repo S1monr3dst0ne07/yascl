@@ -129,11 +129,11 @@ fn Lex::Done(stream)
     return index == limit;
 }
 
-fn Lex::Info(stream)
+fn Lex::MakeInfoHere(arena, stream)
 {
     put token = Lex::PeekTok(stream);
     put info = token.Lex::Token::INFO;
-    put copy = Chunk::New(Lex::Info);
+    put copy = Arena::New(arena, Lex::Info);
     Mem::Cpy(copy, info, Lex::Info);
     return copy;
 }

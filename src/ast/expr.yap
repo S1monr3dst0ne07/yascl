@@ -79,7 +79,7 @@ fn Ast::Expr::Parse(stream, ctx)
     put left = Ast::Leaf::Parse(stream, ctx);
     put right = Mem::NULL;
     put op = Ast::Expr::OpDecode(Lex::Peek(stream));
-    put info = Lex::Info(stream);
+    put info = Ctx::MemArLexInfo(ctx, stream);
 
     jump skip_right ~ op == Ast::Expr::Op::NONE;
         Lex::Pop(stream);
@@ -303,6 +303,4 @@ fn Ast::Expr::Void(node)
     Ast::Expr::Void(node.Ast::Expr::RIGHT);
 lab only_leaf;
     Ast::Leaf::Void(node.Ast::Expr::LEFT);
-
-    Lex::VoidInfo(node.Ast::Expr::INFO);
 }

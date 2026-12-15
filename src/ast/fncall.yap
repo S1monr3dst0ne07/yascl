@@ -10,7 +10,7 @@ seq Ast::FnCall
 
 fn Ast::FnCall::Parse(stream, ctx, name)
 {
-    put info = Lex::Info(stream);
+    put info = Ctx::MemArLexInfo(ctx, stream);
     Lex::Expect(stream, "(");
     put params = Dyn::Create();
     
@@ -105,7 +105,6 @@ fn Ast::FnCall::Void(node)
     lab done;
 
     Dyn::Void    (node.Ast::FnCall::PARAMS);
-    Lex::VoidInfo(node.Ast::FnCall::INFO  );
     Chunk::Void  (node.Ast::FnCall::NAME  );
 }
 
