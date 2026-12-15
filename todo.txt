@@ -3,7 +3,6 @@
     - next cycle
 		- alloca
     	- unary minus
-    	- proper float constants
 
 		- operator precedence
 	    - optimization
