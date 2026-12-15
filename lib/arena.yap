@@ -33,7 +33,7 @@ fn Arena::RegionUsed(region)
 {
 	put base = region : Arena::Region;
 	put bump = region.Arena::Region::BUMP;
-	return bump - base;
+	return (bump - base) >> 3;
 }
 
 fn Arena::Create(cap)
@@ -60,8 +60,6 @@ fn Arena::Ensure(ar, need)
 	put space = cap - used;
 	jump good ~ space > need;
 
-	print("freeze\n");
-
 	// freeze region and make new one
 	put new = Arena::RegionMake(cap);
 	put iter.Arena::Region::NEXT = new;
@@ -77,7 +75,7 @@ fn Arena::New(ar, word)
 	put iter = ar.Arena::ITER;
 
 	put out = iter.Arena::Region::BUMP;
-	put iter.Arena::Region::BUMP = out : word;
+	put       iter.Arena::Region::BUMP = out : word;
 	return out;
 }
 
