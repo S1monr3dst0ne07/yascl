@@ -8,13 +8,6 @@ seq Ast::Leaf
 {
     VALUE, // Void
     KIND,  // Ast::Leaf::Kind
-
-    // length of source identifier for integer.
-    // needed to reconstruct leading zeros
-    // for floating point literals.
-    // only set for Ast::Leaf::Kind::NUMBER!
-    INT_LEN, 
-
     INFO,  // Lex::Info
 }
 
@@ -65,6 +58,7 @@ fn Ast::Leaf::Parse(stream)
     jump dec_lit   ~ Str::IsNumber(content);
     jump hex_lit   ~ ((content.0) == '0') & ((content.1) == 'x');
     jump bin_lit   ~ ((content.0) == '0') & ((content.1) == 'b');
+    jump float_lit ~ ((content.0) == '#');
     jump meta;
 
 lab sub_expr;
@@ -116,6 +110,15 @@ lab call;
         Ast::Leaf::Kind::CALL, info
     );
 
+lab float_lit;
+	put real = Str::ToInt(Lex::Pop(stream));
+	Lex::Expect(stream, ".");
+	put frac_str = Lex::Pop  (stream);
+	put frac_len = Str::Len  (frac_str);
+	put frac     = Str::ToInt(frac_str);
+	put number   = Utils::FloatEncode(real, frac, frac_len);
+	jump make_number_node;
+
 lab hex_lit;
     put number = Str::ToIntBase(content : 2, 16);
     jump make_number_node;
@@ -130,7 +133,6 @@ lab make_number_node;
     put node = Ast::Leaf::Local::MakeLeaf(
         number, Ast::Leaf::Kind::NUMBER, info
     );
-    put node.Ast::Leaf::INT_LEN = Str::Len(content);
     return node;
 
 lab meta;

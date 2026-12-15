@@ -68,10 +68,10 @@ fn Float::IntPow(base, power)
 {
     jump pos ~ (power >> 63) == 0;
         put power = 0 - power;
-        put base  = (1.0) ~/ base;
+        put base  = #1.0 ~/ base;
     lab pos;
 
-    put res = 1.0;
+    put res = #1.0;
     lab loop; jump done ~ power == 0;
         put power = power - 1;
         put res   = res ~* base;
@@ -103,8 +103,8 @@ fn Float::ToStr(float, prec)
     AStr::AppendChar(output, '.');
 
     // frac part
-    put prec_scale = Float::IntPow(10.0, prec);
-    put frac = Float::ToInt((float ~% (1.0)) ~* prec_scale);
+    put prec_scale = Float::IntPow(#10.0, prec);
+    put frac = Float::ToInt((float ~% #1.0) ~* prec_scale);
     put str = Str::FromIntBase(frac, 10);
     put len = Str::Len(str);
 
@@ -120,7 +120,7 @@ fn Float::ToStr(float, prec)
 fn Float::BabSqrtIter(x, n)
     // assuming n > 0
 {
-    put r = 1.0;
+    put r = #1.0;
     lab loop;
         put r = (r ~+ (x ~/ r)) ~* (0.5);
         
@@ -172,7 +172,7 @@ fn Float::FastSqrt(x)
     put t = (x >> 1) + Float::FastSqrt::MAGIC;
     
     // newton-raphson refinement.
-    put t = (t ~+ (x ~/ t)) ~* (0.5);
+    put t = (t ~+ (x ~/ t)) ~* #0.5;
 
     return t;
 }

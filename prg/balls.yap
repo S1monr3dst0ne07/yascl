@@ -129,7 +129,7 @@ fn fadd_ball_field(ball, field, delta)
 
 fn coll_two_balls(b1, b2)
 {
-    put radius = 5.0;
+    put radius = #5.0;
 
     put dx  = (b1.Ball::PX) ~- (b2.Ball::PX);
     put dy  = (b1.Ball::PY) ~- (b2.Ball::PY);
@@ -138,8 +138,8 @@ fn coll_two_balls(b1, b2)
     put dvy = (b1.Ball::VY) ~- (b2.Ball::VY);
 
     put dist = Float::Sqrt((dx ~* dx) ~+ (dy ~* dy));
-    put overlap = (radius ~* (2.0)) ~- dist;
-    jump end ~ overlap ~< (0.0);
+    put overlap = (radius ~* #2.0) ~- dist;
+    jump end ~ overlap ~< #0.0;
 
     put dot_product_dv_dp = (dvx ~* dx) ~+ (dvy ~* dy);
 
@@ -155,7 +155,7 @@ fn coll_two_balls(b1, b2)
     fadd_ball_field(b1, Ball::VY, Float::Neg(cy));
     fadd_ball_field(b2, Ball::VY,            cy );
 
-    put correction = overlap ~* (0.501);
+    put correction = overlap ~* #0.501;
     put dx = (dx ~/ dist) ~* correction;
     put dy = (dy ~/ dist) ~* correction;
 
@@ -196,7 +196,7 @@ fn coll_all_balls(balls)
 fn update(balls, delta_time)
 {
     put i = 0;
-    put radius = 5.0;
+    put radius = #5.0;
 
     // compute ball bounding box
     put f_width  = Float::FromInt(Config::WIDTH );
@@ -217,8 +217,8 @@ fn update(balls, delta_time)
         put vy = ball.Ball::VY;
 
         // apply gravity
-        put vy = vy ~+ ((1.00) ~* delta_time);
-        put vy = vy ~* (0.98);
+        put vy = vy ~+ (#1.00 ~* delta_time);
+        put vy = vy ~* #0.98;
 
         // add velocities to the positions
         put x = x ~+ (vx ~* delta_time);
@@ -237,7 +237,7 @@ fn update(balls, delta_time)
         put ball.Ball::PY = y_prime;
 
         // update velocities
-        put damping = 0.9;
+        put damping = #0.9;
 
         jump x_no_coll ~ x_no_diff;
             put vx = Float::Neg(vx) ~* damping;
@@ -344,10 +344,10 @@ fn setup_balls(balls)
     lab loop_set_start_pos;
         put ball = get_ball(balls, i);
 
-        put ball.Ball::PX = (frandom(Config::WIDTH  - 20)         ) ~+ (10.0);
-        put ball.Ball::PY = (frandom(Config::HEIGHT - 20)         ) ~+ (10.0);
-        put ball.Ball::VX = (frandom(100                ) ~* (0.2)) ~- (10.0);
-        put ball.Ball::VY = (frandom(50                 ) ~* (0.1)) ~- (2.5 );
+        put ball.Ball::PX = (frandom(Config::WIDTH  - 20)          ) ~+ (#10.0);
+        put ball.Ball::PY = (frandom(Config::HEIGHT - 20)          ) ~+ (#10.0);
+        put ball.Ball::VX = (frandom(100                ) ~* (#0.2)) ~- (#10.0);
+        put ball.Ball::VY = (frandom(50                 ) ~* (#0.1)) ~- (#2.5 );
 
         put i = i + 1;
     jump loop_set_start_pos ~ i < Config::BALL_AMOUNT;
@@ -394,7 +394,7 @@ fn main()
 
     lab game_loop;
         draw(balls);
-        update(balls, (1.0) ~/ (5.0));
+        update(balls, (#1.0) ~/ (#5.0));
 
         sleep(0, 16);
     jump game_loop ~ no_key_pressed();
