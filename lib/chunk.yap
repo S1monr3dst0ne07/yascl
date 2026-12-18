@@ -64,6 +64,12 @@ fn Chunk::New(words)
     put need = ((words + Chunk::FB - 1) / Chunk::FB) + 1;
     Chunk::Local::Init(); // make sure heap is initialized.
 
+    // pointer-write to the end of a chunk
+    // can overrun by up to 7 bytes (because of how yascl works).
+    // to ensure a margin of safety, each chunk is padded (hehe)
+    // with an extra unit of memory.
+    put need = need + 1;
+
     put prev = Chunk::GetFreePtr().0;
     put curr = prev.Chunk::FB::NEXT;
 
