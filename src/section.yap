@@ -213,19 +213,26 @@ fn Section::PatchMainTable(ctx, stuff)
     Enc::PatchDyn(ctx, 62 + Config::LOAD_ADDR, 1,  2); // e_shstrndx  = 1
 }
 
+fn Section::Void(stuff)
+{
+	   HT::Void(stuff.Section::Stuff::STR_TAB_MAP);
+	Chunk::Void(stuff);
+}
+
 
 fn Section::Gen(ctx)
 {
     put stuff = Chunk::New(Section::Stuff);
     put stuff.Section::Stuff::PROGBIT_BASE_PTR = 
         Tmpl::Consts::HEADER_SIZE + Config::LOAD_ADDR;
-    put stuff.Section::Stuff::PROGBIT_END_PTR  = Enc::Addr(ctx);
-    put stuff.Section::Stuff::STR_TAB_MAP = HT::Create();
+    put stuff.Section::Stuff::PROGBIT_END_PTR = Enc::Addr(ctx);
+    put stuff.Section::Stuff::STR_TAB_MAP     = HT::Create();
 
     Section::GenStrTab     (ctx, stuff);
     Section::GenSymTab     (ctx, stuff);
     Section::GenSectHdrs   (ctx, stuff);
     Section::PatchMainTable(ctx, stuff);
     
+	Section::Void(stuff);
 }
 
