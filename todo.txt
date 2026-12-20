@@ -1,20 +1,19 @@
 
 - compiler
-    - next cycle
-		- alloca
-    	- unary minus
-		- function pointers
-		- ( operator precedence )
-			- maybe not
+	- alloca
+	- unary minus
+	- function pointers
+	- ( operator precedence )
+		- maybe not
 
-	    - optimization
-	    - dump IR into file
+    - optimization
+    - dump IR into file
 
-	    - function param count checking
-	    	- can be disabled with keyword
+    - function param count checking
+    	- can be disabled with keyword
 
 
-    	(- compile-time strings constants)
+	(- compile-time strings constants)
 
 
 - stdlib
