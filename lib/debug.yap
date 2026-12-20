@@ -53,7 +53,10 @@ fn dump_heap(path)
     put fd = FS::Sys::Open(path, 
         FS::Mode::WRONLY |
         FS::Mode::CREATE |
-        FS::Mode::TRUNC
+        FS::Mode::TRUNC,
+        (FS::Permissions::READ_WRITE << 0) |
+        (FS::Permissions::READ_WRITE << 3) |
+        (FS::Permissions::READ_WRITE << 6)
     );
     Sys::TryCall(
         "dump_heap",
