@@ -228,6 +228,12 @@ fn Enc::DIV(ctx, reg)
     Enc::MODRM(ctx, Enc::Mode::NORMAL, reg, 6);
 }
 
+fn Enc::NEG(ctx, reg)
+{
+	Enc::REXW (ctx);
+	Enc::Push8(ctx, 0xf7);
+	Enc::MODRM(ctx, Enc::Mode::NORMAL, reg, 3);
+}
 
 seq Enc::SHIFT { SHR = 0x5, SHL = 0x4 }
 fn Enc::SHIFT(ctx, reg, op)

@@ -22,6 +22,7 @@ seq Ast::Leaf::Kind
     ARRAY,
     CHAR,
     SUBEXPR,
+    MINUS,
 }
 
 
@@ -52,14 +53,21 @@ fn Ast::Leaf::Parse(stream)
 
     jump char_lit  ~ tok_kind == Lex::Kind::SINGLE_QUOTE;
     jump string    ~ tok_kind == Lex::Kind::DOUBLE_QUOTE;
-    jump sub_expr  ~ Str::Diff(content, "(") == 0;
-    jump array     ~ Str::Diff(content, "[") == 0;
-    jump call      ~ Str::Diff(next, "(") == 0;
+    jump minus     ~ (content.0) == '-';
+    jump sub_expr  ~ (content.0) == '(';
+    jump array     ~ (content.0) == '[';
+    jump call      ~ (   next.0) == '(';
     jump dec_lit   ~ Str::IsNumber(content);
     jump hex_lit   ~ ((content.0) == '0') & ((content.1) == 'x');
     jump bin_lit   ~ ((content.0) == '0') & ((content.1) == 'b');
     jump float_lit ~ ((content.0) == '#');
     jump meta;
+
+lab minus;
+	put leaf = Ast::Leaf::Parse(stream);
+	return Ast::Leaf::Local::MakeLeaf(
+		leaf, Ast::Leaf::Kind::MINUS, info
+	);
 
 lab sub_expr;
     put expr = Ast::Expr::Parse(stream);
@@ -171,6 +179,7 @@ fn Ast::Leaf::Resolve(node, ctx)
 
     // recursive resolve
     jump subexpr ~ kind == Ast::Leaf::Kind::SUBEXPR;
+    jump minus   ~ kind == Ast::Leaf::Kind::MINUS;
     jump call    ~ kind == Ast::Leaf::Kind::CALL;
     jump array   ~ kind == Ast::Leaf::Kind::ARRAY;
 
@@ -186,6 +195,10 @@ fn Ast::Leaf::Resolve(node, ctx)
     lab var;
         put node.Ast::Leaf::KIND = Ast::Leaf::Kind::VAR;
         jump done;
+
+    lab minus;
+		Ast::Leaf::Resolve(value, ctx);
+		jump done;
 
     lab subexpr;
         Ast::Expr::Resolve(value, ctx);
@@ -211,6 +224,7 @@ fn Ast::Leaf::Load(node, ctx)
     put info  = node.Ast::Leaf::INFO;
 
     jump load_subexpr   ~ kind == Ast::Leaf::Kind::SUBEXPR;
+    jump load_minus     ~ kind == Ast::Leaf::Kind::MINUS;
     jump load_number    ~ kind == Ast::Leaf::Kind::NUMBER;
     jump load_var       ~ kind == Ast::Leaf::Kind::VAR;
     jump load_call      ~ kind == Ast::Leaf::Kind::CALL;
@@ -220,6 +234,11 @@ fn Ast::Leaf::Load(node, ctx)
     jump load_char      ~ kind == Ast::Leaf::Kind::CHAR;
     Error::LexError(info, "Internal error: meta node while Ast::Leaf::Load");
     jump done;
+
+lab load_minus;
+	Ast::Leaf::Load(value, ctx);
+	IR::Emit(ctx, IR::Op::NEG, value);
+	jump done;
 
 lab load_char;   
 lab load_number;

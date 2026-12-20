@@ -52,6 +52,7 @@ seq IR::Op
     XOR, // xor rax, rbx
     SHR, // mov rcx, rbx; shr rax, cl
     SHL, // mov rcx, rbx; shl rax, cl
+    NEG, // neg rax
 
     // floating point operation.
     // argument specifies IR::FloatOp.
@@ -263,6 +264,7 @@ lab loop;
     jump asm_xor            ~ opcode == IR::Op::XOR;
     jump asm_shr            ~ opcode == IR::Op::SHR;
     jump asm_shl            ~ opcode == IR::Op::SHL;
+    jump asm_neg            ~ opcode == IR::Op::NEG;
     jump asm_float          ~ opcode == IR::Op::FLOAT;
 
     Error::PrintError("INTERNAL: Invalid IR opcode %d", [opcode]);
@@ -366,6 +368,10 @@ lab asm_shl;
     Enc::MOV_RM64_R64(ctx, Enc::Regs::RCX, Enc::Regs::RBX, Enc::Mode::NORMAL);
     Enc::SHIFT       (ctx, Enc::Regs::RAX, Enc::SHIFT::SHL);
     jump loop;
+
+lab asm_neg;
+	Enc::NEG(ctx, Enc::Regs::RAX);
+	jump loop;
 
 lab asm_load_param;
     put passing_reg  = passing_regs.arg;
