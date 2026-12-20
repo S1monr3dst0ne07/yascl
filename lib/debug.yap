@@ -47,7 +47,7 @@ fn dump_heap(path)
 
     print("[DEBUG] brk_start: %d\n", [brk_start]);
     print("[DEBUG] brk_end  : %d\n", [brk_end]);
-    print("[DEUBG] heap_size: %d\n", [heap_size]);
+    print("[DEBUG] heap_size: %d\n", [heap_size]);
 
     
     put fd = FS::Sys::Open(path, 
@@ -67,7 +67,7 @@ fn dump_heap(path)
     );
     FS::Sys::Close(fd);
 
-    print("[DEUBG] heap dump success\n");
+    print("[DEBUG] heap dump success\n");
 
 lab done;
 }
