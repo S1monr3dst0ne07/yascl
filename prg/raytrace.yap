@@ -25,13 +25,13 @@ seq Ctx
 
 fn expand(f)
 {
-    return (f ~* (2.0)) ~- (1.0);
+    return (f ~* #2.0) ~- #1.0;
 }
 
 fn shader(ctx, screen_u, screen_v)
 {
     put radius      = ctx.Ctx::RADIUS;
-    put inv_rad     = (1.0) ~/ radius;
+    put inv_rad     = #1.0 ~/ radius;
 
     // project screen-space to uv world-space.
     put u =            expand(screen_u) ~* inv_rad ~* ctx.Ctx::ASPECT;
@@ -46,17 +46,18 @@ fn shader(ctx, screen_u, screen_v)
     put origin_dist  = Float::Sqrt(origin_dist2);
         
 // check sphere-ray collision.
-jump done ~ origin_dist ~> (1.0);
+jump done ~ origin_dist ~> #1.0;
     Chunk::Void(color); // free background color
 
     // from where on out, we can assume the sphere
     // as been hit. compute sphere surface normal.
-    put world_z = Float::Sqrt((1.0) ~- origin_dist2);
+    put world_z = Float::Sqrt(#1.0 ~- origin_dist2);
     put normal  = Vec3::Make(u, v, world_z);
 
     put diffusion = Float::Clamp(
         Vec3::Dot(normal, ctx.Ctx::LIGHT),
-        0.0, 1.0);
+        #0.0, #1.0);
+    Chunk::Void(normal);
 
     // light = light_color * diffusion + ambient
     put t1    = Vec3::Scale(ctx.Ctx::COL_LIGHT, diffusion);
@@ -64,12 +65,13 @@ jump done ~ origin_dist ~> (1.0);
     Chunk::Void(t1);
 
     // blur color into background at perimeter
-    put perim_dist = (1.0) ~- origin_dist;
-    put mix = Float::Clamp((ctx.Ctx::BLUR) ~/ perim_dist, 0.0, 1.0);
+    put perim_dist = #1.0 ~- origin_dist;
+    put mix = Float::Clamp((ctx.Ctx::BLUR) ~/ perim_dist, #0.0, #1.0);
 
-    // color = light * (1.0 - mix) + bg * mix
-    put t1 = Vec3::Scale(light                  , (1.0) ~- mix);
-    put t2 = Vec3::Scale(ctx.Ctx::COL_BACKGROUND,          mix);
+    // color = light * (#1.0 - mix) + bg * mix
+    put t1 = Vec3::Scale(light                  , #1.0 ~- mix);
+    put t2 = Vec3::Scale(ctx.Ctx::COL_BACKGROUND,         mix);
+    Chunk::Void(light);
 
     put color = Vec3::Add(t1, t2);
     Chunk::Void(t1);
@@ -102,9 +104,9 @@ fn render(ctx)
                 Float::FromInt(y) ~/ f_height, 
             );
 
-            put frame.(write_index+0) = Float::ToInt((col.0) ~* (255.999));
-            put frame.(write_index+1) = Float::ToInt((col.1) ~* (255.999));
-            put frame.(write_index+2) = Float::ToInt((col.2) ~* (255.999));
+            put frame.(write_index+0) = Float::ToInt((col.0) ~* #255.999);
+            put frame.(write_index+1) = Float::ToInt((col.1) ~* #255.999);
+            put frame.(write_index+2) = Float::ToInt((col.2) ~* #255.999);
             put write_index = write_index + 3;
 
             Chunk::Void(col);
@@ -145,14 +147,14 @@ fn main()
 {
     put ctx = Chunk::New(Ctx);
 
-    put ctx.Ctx::RADIUS = 0.7;
-    put ctx.Ctx::BLUR   = 0.01;
+    put ctx.Ctx::RADIUS = #0.7;
+    put ctx.Ctx::BLUR   = #0.01;
 
-    put ctx.Ctx::COL_BACKGROUND = Vec3::Make(0.2 , 0.2, 0.2);
-    put ctx.Ctx::COL_LIGHT      = Vec3::Make(0.9 , 0.8, 0.6);
-    put ctx.Ctx::COL_AMIBENT    = Vec3::Make(0.05, 0.1, 0.2);
+    put ctx.Ctx::COL_BACKGROUND = Vec3::Make(#0.2 , #0.2, #0.2);
+    put ctx.Ctx::COL_LIGHT      = Vec3::Make(#0.9 , #0.8, #0.6);
+    put ctx.Ctx::COL_AMIBENT    = Vec3::Make(#0.05, #0.1, #0.2);
 
-    put ctx.Ctx::LIGHT = Vec3::Normalize(Vec3::Make(1.0, 1.0, 1.0));
+    put ctx.Ctx::LIGHT = Vec3::Normalize(Vec3::Make(#1.0, #1.0, #1.0));
 
     put ctx.Ctx::WIDTH  = 1920;
     put ctx.Ctx::HEIGHT = 1080;

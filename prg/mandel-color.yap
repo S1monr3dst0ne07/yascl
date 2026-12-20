@@ -56,10 +56,10 @@ fn mandel(state, win, iXmax, iYmax)
 
     put zoom = #2.0;
 
-    put CxMin = (#0.0 ~- #2.5) ~/ zoom;
-    put CxMax = (        #1.5) ~/ zoom;
-    put CyMin = (#0.0 ~- #2.0) ~/ zoom;
-    put CyMax = (        #2.0) ~/ zoom;
+    put CxMin = #-2.5 ~/ zoom;
+    put CxMax = # 1.5 ~/ zoom;
+    put CyMin = #-2.0 ~/ zoom;
+    put CyMax = # 2.0 ~/ zoom;
 
     put PixelHeight  = 0;
     put PixelWidth  = (CxMax ~- CxMin) ~/ Float::FromInt(iXmax);
