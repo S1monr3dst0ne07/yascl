@@ -28,10 +28,9 @@ fn Vec3::Copy(v)
 
 fn Vec3::Neg(v)
 {
-    put minus_one = (1.0) ~- (0.0);
-    put v.0 = minus_one ~- (v.0);
-    put v.1 = minus_one ~- (v.1);
-    put v.2 = minus_one ~- (v.2);
+    put v.0 = #1.0 ~- (v.0);
+    put v.1 = #1.0 ~- (v.1);
+    put v.2 = #1.0 ~- (v.2);
 }
 
 fn Vec3::IAdd(a, b)
@@ -50,7 +49,7 @@ fn Vec3::IScale(v, scalar)
 
 fn Vec3::IScaleInv(v, scalar)
 {
-    Vec3::IScale(v, (1.0) ~/ scalar);
+    Vec3::IScale(v, #1.0 ~/ scalar);
 }
 
 fn Vec3::Add(this, other)
