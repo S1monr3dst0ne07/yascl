@@ -34,8 +34,8 @@ seq Ast::Expr::Op
 
 seq Ast::Expr
 {
-    LEFT,  // AstExpr | AstLeaf
-    RIGHT, // AstExpr | AstLeaf
+    LEFT,  // AstLeaf
+    RIGHT, // AstExpr
     OP,    // Ast::Expr::Op
 
     INFO,  // Lex::Info

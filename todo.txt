@@ -1,12 +1,20 @@
 
 - compiler
+	- arena
+
     - next cycle
 		- alloca
     	- unary minus
+		- function pointers
+		- ( operator precedence )
+			- maybe not
 
-		- operator precedence
 	    - optimization
 	    - dump IR into file
+
+	    - function param count checking
+	    	- can be disabled with keyword
+
 
     	(- compile-time strings constants)
 
