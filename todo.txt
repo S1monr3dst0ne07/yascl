@@ -1,7 +1,5 @@
 
 - compiler
-	- arena
-
     - next cycle
 		- alloca
     	- unary minus
@@ -25,4 +23,3 @@
 		- SetCursor, SetColor, etc.
 	- fix time.yap, making bindings for time.h
 	- implement poll bindings
-	- better fast heap
