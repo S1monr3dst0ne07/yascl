@@ -119,12 +119,16 @@ lab call;
     );
 
 lab float_lit;
+	put sign = (content.1) == '-';
+
 	put real = Str::ToInt(Lex::Pop(stream));
 	Lex::Expect(stream, ".");
 	put frac_str = Lex::Pop  (stream);
+
 	put frac_len = Str::Len  (frac_str);
 	put frac     = Str::ToInt(frac_str);
-	put number   = Utils::FloatEncode(real, frac, frac_len);
+	put number   = Utils::FloatEncode(real, frac, frac_len, sign);
+
 	jump make_number_node;
 
 lab hex_lit;

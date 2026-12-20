@@ -53,9 +53,9 @@ fn Utils::Unescape(content)
 
 
 
-fn Utils::FloatEncode(real, frac, frac_len)
+fn Utils::FloatEncode(real, frac, frac_len, sign)
 {
-    // this routine is no efficient.
+    // this routine is not efficient.
     // it is implemented like this for ease of understanding.
     // it is NOT intended as a high-performance double parser.
 
@@ -113,7 +113,7 @@ fn Utils::FloatEncode(real, frac, frac_len)
     put exp = 1023 + (52 - exp);
 
     // assemble final value
-    return (exp << 52) | man;
+    return (exp << 52) | man | (sign << 63);
 
 lab zero;
     // incidentally (or intentionally idk)
