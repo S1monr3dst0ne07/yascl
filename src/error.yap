@@ -1,16 +1,5 @@
 
 use "lib/io.yap"
-use "lib/syscall.yap"
-
-fn Error::Error(msg)
-{
-    IO::Error(msg);
-    syscall(
-        SYSCALL::EXIT,
-        1,
-    );
-}
-
 
 fn Error::PrintError(pattern, args)
 {
@@ -19,7 +8,7 @@ fn Error::PrintError(pattern, args)
     Str::Format(buffer1, pattern, args);
     Str::Format(buffer2, "Error: %s\n", [buffer1]);
 
-    Error::Error(buffer2);
+    IO::Exit(buffer2);
 }
 
 fn Error::LexError(info, pattern, args)
@@ -33,7 +22,7 @@ fn Error::LexError(info, pattern, args)
         buffer1,
     ]);
 
-    Error::Error(buffer2);
+    IO::Exit(buffer2);
 }
 
 

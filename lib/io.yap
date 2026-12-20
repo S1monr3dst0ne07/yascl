@@ -31,6 +31,16 @@ fn IO::Error(str)
     IO::Write(IO::STD::ERR, str, len);
 }
 
+fn IO::ExitStatus(msg, code)
+{
+	IO::Error(msg);
+	syscall(SYSCALL::EXIT, code);
+}
+
+fn IO::Exit(msg)
+{
+	IO::ExitStatus(msg, 1);
+}
 
 
 
