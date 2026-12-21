@@ -3,9 +3,10 @@
 
 seq Ast::FnCall
 {
-    NAME,   // Str
-    PARAMS, // Dyn<Ast::Expr>
-    INFO,   // LexInfo
+    NAME,    // Str
+    PARAMS,  // Dyn<Ast::Expr>
+    INFO,    // LexInfo
+    SYSCALL, // Bool
 }
 
 fn Ast::FnCall::Parse(stream, name)
@@ -25,28 +26,63 @@ fn Ast::FnCall::Parse(stream, name)
 
     Lex::Expect(stream, ")");
     put node = Chunk::New(Ast::FnCall);
-    put node.Ast::FnCall::NAME   = Str::Copy(name);
-    put node.Ast::FnCall::PARAMS = params;
-    put node.Ast::FnCall::INFO   = info;
+    put node.Ast::FnCall::NAME    = Str::Copy(name);
+    put node.Ast::FnCall::PARAMS  = params;
+    put node.Ast::FnCall::INFO    = info;
+    put node.Ast::FnCall::SYSCALL = Str::Cmp(name, "syscall");
 
     return node;
 }
+
+fn Ast::FnCall::Validate(node, ctx)
+{
+	// can't validate syscalls
+	jump pass ~ node.Ast::FnCall::SYSCALL;
+
+	put fn_name = node.Ast::FnCall::NAME;
+	put fn_node = HT::Get(ctx.Ctx::Global::FN_MAP, fn_name);
+
+    put    param_count = Dyn::Size(   node.Ast::FnCall::PARAMS);
+    put fn_param_count = Dyn::Size(fn_node.Ast::FnDef::PARAMS );
+
+    put    info =    node.Ast::FnCall::INFO;
+    put fn_info = fn_node.Ast::FnDef::INFO;
+
+    // validate total parameter count.
+    jump error_too_many_params ~ param_count > 7;
+
+    // validate parameter count in relation to calling target fn.
+    //jump error_param_count_mismatch ~ param_count != fn_param_count;
+    // (commented out because for now because some functions rely on this not being validated. will add keyword to disable this validation)
+
+    jump pass;
+
+
+lab error_too_many_params;
+    Error::LexError(
+        info,
+        "Call to function `%s` with %d parameters, but only up to 7 paramters are allowed",
+        [fn_name, param_count],
+    );
+
+lab error_param_count_mismatch;
+	Error::LexError(
+		info,
+		"Call to function `%s` with %d parameters, but function takes %d parameters",
+		[fn_name, param_count, fn_param_count],
+	);
+
+lab pass;
+}
+
 
 fn Ast::FnCall::Load(node, ctx)
 {
     put name   = node.Ast::FnCall::NAME;
     put params = node.Ast::FnCall::PARAMS;
-    put info   = node.Ast::FnCall::INFO;
     put param_count = Dyn::Size(params);
 
-    jump num_param_fine ~ param_count < 8;
-        Error::LexError(
-            info,
-            "Call to function `%s` with %d parameter, only up to 7 paramters are allowed",
-            name,
-            param_count,
-        );
-    lab num_param_fine;
+	Ast::FnCall::Validate(node, ctx);
 
     // push call results
     put i = 0;
@@ -69,8 +105,7 @@ fn Ast::FnCall::Load(node, ctx)
         jump pop_loop;
     lab pop_done;
     
-    jump syscall ~ Str::Diff(name, "syscall") == 0;
-        //actual call
+    jump syscall ~ node.Ast::FnCall::SYSCALL;
         Dyn::Push(
             ctx.Ctx::Global::CALL_TABLE,
             IR::Emit(ctx, IR::Op::CALL, name),

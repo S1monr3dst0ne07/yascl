@@ -64,10 +64,39 @@ lab param_count_warning;
 
 fn Ast::FnDef::Resolve(node, ctx)
 {
+	put fn_map  = ctx.Ctx::Global::FN_MAP;
+	put fn_name = node.Ast::FnDef::NAME;
+
+    // check if function has already been defined
+	jump error_fn_already_defined ~ HT::Has(
+		fn_map, fn_name,
+	);
+
+	// add function into global map
+	HT::Set(fn_map, fn_name, node);
+
+    // sub-resolve function body 
     Ast::Block::Resolve(
         node . Ast::FnDef::BODY,
         ctx,
     );
+    jump done;
+
+lab error_fn_already_defined;
+	put fn_old = HT::Get(fn_map, fn_name);
+	put info_old = fn_old.Ast::FnDef::INFO;
+    Error::LexError(
+        node.Ast::FnDef::INFO,
+        "Function `%s` has already been defined
+        Original definition in `%s` at line %d\n",
+        [
+        	node.Ast::FnDef::NAME, 
+        	info_old.Lex::Info::PATH, 
+        	info_old.Lex::Info::LINENO,
+        ],
+    );
+
+lab done;
 }
 
 fn Ast::FnDef::Compile(node, ctx)
@@ -80,12 +109,6 @@ fn Ast::FnDef::Compile(node, ctx)
     Ast::FnDef::Collect(node, ctx);
     put local_count = (local_ctx.Ctx::Local::VARS).HT::LENGTH;
     put frame_size = local_count * Config::WORD_SIZE;
-
-    // check if function has already been defined
-    jump error_fn_alread_defined ~ HT::Has(
-        ctx.Ctx::Global::DEF_TABLE,
-        node.Ast::FnDef::NAME,
-    );
 
     // function entry point
     HT::Set(
@@ -129,15 +152,6 @@ fn Ast::FnDef::Compile(node, ctx)
     Ctx::VoidLocal(local_ctx);
     put ctx.Ctx::Global::LOCAL = local_super_ctx;
 
-    jump done;
-lab error_fn_alread_defined;
-    Error::LexError(
-        node.Ast::FnDef::INFO,
-        "Function `%s` has already been defined",
-        [node.Ast::FnDef::NAME],
-    );
-
-lab done;
 }
 
 

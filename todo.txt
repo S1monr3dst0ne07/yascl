@@ -1,8 +1,8 @@
 
 - compiler
 	- alloca
-	- unary minus
 	- function pointers
+		- label pointers?
 	- ( operator precedence )
 		- maybe not
 
@@ -11,6 +11,8 @@
 
     - function param count checking
     	- can be disabled with keyword
+
+    - model for functions that don't return anything?
 
 
 	(- compile-time strings constants)
