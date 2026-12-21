@@ -9,9 +9,6 @@
     - optimization
     - dump IR into file
 
-    - function param count checking
-    	- can be disabled with keyword
-
     - model for functions that don't return anything?
 
 

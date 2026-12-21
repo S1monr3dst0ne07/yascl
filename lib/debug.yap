@@ -6,7 +6,7 @@
 use "lib/str.yap"
 use "lib/io.yap"
 
-fn fprint(fd, pattern, args)
+fn weak fprint(fd, pattern, args)
 {
     static 16384 ~ buffer;
     Str::Format(buffer, pattern, args);
@@ -16,11 +16,11 @@ fn fprint(fd, pattern, args)
         Str::Len(buffer),
     );
 }
-fn print(pattern, args)
+fn weak print(pattern, args)
 {
     fprint(IO::STD::OUT, pattern, args);
 }
-fn eprint(pattern, args)
+fn weak eprint(pattern, args)
 {
     fprint(IO::STD::ERR, pattern, args);
 }

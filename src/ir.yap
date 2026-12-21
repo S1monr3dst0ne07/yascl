@@ -95,7 +95,7 @@ seq IR::Node
 }
 
 
-fn IR::Emit(ctx, opcode, arg)
+fn weak IR::Emit(ctx, opcode, arg)
 {
     put new = Chunk::New(IR::Node);
     put new.IR::Node::OPCODE = opcode;

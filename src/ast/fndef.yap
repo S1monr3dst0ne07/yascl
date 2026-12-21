@@ -14,6 +14,10 @@ seq Ast::FnDef
     PARAMS, // Dyn<Str>
     BODY,   // Ast::Block
     INFO,   // Lex::Info
+
+    // don't validate parameter count
+    // at function call site. 
+    WEAK,   // Bool
 }
 
 
@@ -24,12 +28,17 @@ seq Ast::FnDef
 fn Ast::FnDef::Parse(stream)
 {
     put node = Chunk::New(Ast::FnDef);
+    put node.Ast::FnDef::WEAK = Bool::FALSE;
     
     Lex::Expect(stream, Config::FN());
+	jump no_weak ~ Lex::TestNeg(stream, Config::WEAK(), Lex::Kind::IDEN);
+    	put node.Ast::FnDef::WEAK = Bool::TRUE;
+		Lex::Expect(stream, Config::WEAK());
+	lab no_weak;
+
     put node.Ast::FnDef::INFO = Lex::Info(stream);
     put node.Ast::FnDef::NAME = Str::Copy(Lex::PopCheck(stream, Lex::Kind::IDEN));
     Lex::Expect(stream, "(");
-
 
     put params = Dyn::Create();
     lab loop;
@@ -43,7 +52,6 @@ fn Ast::FnDef::Parse(stream)
 
     lab done;
     put node.Ast::FnDef::PARAMS = params;
-
     
     Lex::Expect(stream, ")");
     put node.Ast::FnDef::BODY = Ast::Block::Parse(stream);

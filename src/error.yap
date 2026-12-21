@@ -1,7 +1,7 @@
 
 use "lib/io.yap"
 
-fn Error::PrintError(pattern, args)
+fn weak Error::PrintError(pattern, args)
 {
     static 16384 ~ buffer1;
     static 16384 ~ buffer2;
@@ -11,7 +11,7 @@ fn Error::PrintError(pattern, args)
     IO::Exit(buffer2);
 }
 
-fn Error::LexError(info, pattern, args)
+fn weak Error::LexError(info, pattern, args)
 {
     static 16384 ~ buffer1;
     static 16384 ~ buffer2;

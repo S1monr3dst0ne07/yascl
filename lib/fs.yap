@@ -14,7 +14,7 @@ fn FS::ConvertPath(qpath)
 }
 
 
-fn FS::Sys::Open(path, flags, mode)
+fn weak FS::Sys::Open(path, flags, mode)
 {
     return Sys::TryCall(
         "FS::Sys::Open",

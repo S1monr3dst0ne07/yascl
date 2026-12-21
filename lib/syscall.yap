@@ -47,7 +47,7 @@ seq SYSCALL
 
 
 
-fn Sys::TryCall(caller, code, a1, a2, a3, a4, a5)
+fn weak Sys::TryCall(caller, code, a1, a2, a3, a4, a5)
 {
     put retval = syscall(code, a1, a2, a3, a4, a5);
 

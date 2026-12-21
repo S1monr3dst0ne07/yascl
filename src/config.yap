@@ -31,5 +31,6 @@ fn Config::PUT    (){ return "put"   ; }
 fn Config::LAB    (){ return "lab"   ; }
 fn Config::JUMP   (){ return "jump"  ; }
 fn Config::STATIC (){ return "static"; }
+fn Config::WEAK   (){ return "weak"  ; }
 
 
