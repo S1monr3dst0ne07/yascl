@@ -181,7 +181,7 @@ fn Lex::Expect(stream, content)
 
 seq Lex::Config
 {
-	TOK_BUFFER_SIZE = 4096,
+    TOK_BUFFER_SIZE = 4096,
 }
 
 
@@ -189,7 +189,7 @@ fn Lex::Tokenize(path)
 {
     put src    = FS::Read(path);
     put tokens = Dyn::Create();
-	put arena  = Arena::Create(Lex::Config::TOK_BUFFER_SIZE);
+    put arena  = Arena::Create(Lex::Config::TOK_BUFFER_SIZE);
 
     put state_comment = Bool::FALSE;
     put state_string  = Bool::FALSE;
@@ -211,9 +211,9 @@ fn Lex::Tokenize(path)
         put kind = Lex::Get(char);
 
         jump skip_compound_state_transit ~ last_state_escape;
-        	put state_comment = state_comment | ((Str::Diff(buffer, "//") == 0)    & Bool::Not(state_string));
-	        put state_string  = state_string  ^ ((last == Lex::Kind::DOUBLE_QUOTE) & Bool::Not(state_char  ));
-	        put state_char    = state_char    ^ ((last == Lex::Kind::SINGLE_QUOTE) & Bool::Not(state_string));
+            put state_comment = state_comment | ((Str::Diff(buffer, "//") == 0)    & Bool::Not(state_string));
+            put state_string  = state_string  ^ ((last == Lex::Kind::DOUBLE_QUOTE) & Bool::Not(state_char  ));
+            put state_char    = state_char    ^ ((last == Lex::Kind::SINGLE_QUOTE) & Bool::Not(state_string));
         lab skip_compound_state_transit;
 
         // state transition. or must trigger on symbol.
@@ -262,7 +262,7 @@ fn Lex::Tokenize(path)
         jump force_write ~ curr_state_escape;
         jump skip_write ~ (kind == Lex::Kind::SINGLE_QUOTE) & Bool::Not(state_string);
         jump skip_write ~ (kind == Lex::Kind::DOUBLE_QUOTE) & Bool::Not(state_char);
-        	lab force_write;
+            lab force_write;
             put iter.0 = char;
             put iter = iter : 1;
             put iter.0 = '\0'; //make buffer valid string
@@ -272,8 +272,8 @@ fn Lex::Tokenize(path)
         // after it's been previously inactive.
         put last_state_escape = curr_state_escape;
         put curr_state_escape = 
-        	(char == '\\') & 
-        	Bool::Not(curr_state_escape);
+            (char == '\\') & 
+            Bool::Not(curr_state_escape);
 
         put last = kind;
     jump loop ~ char != '\0';

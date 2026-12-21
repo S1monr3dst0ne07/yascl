@@ -36,14 +36,14 @@ fn Ast::FnCall::Parse(stream, name)
 
 fn Ast::FnCall::Validate(node, ctx)
 {
-	// can't validate syscalls
-	jump pass ~ node.Ast::FnCall::SYSCALL;
+    // can't validate syscalls
+    jump pass ~ node.Ast::FnCall::SYSCALL;
 
     put    info = node.Ast::FnCall::INFO;
-	put fn_name = node.Ast::FnCall::NAME;
+    put fn_name = node.Ast::FnCall::NAME;
 
-	put fn_node = HT::Get(ctx.Ctx::Global::FN_MAP, fn_name);
-	jump error_fn_not_defined ~ fn_node == Mem::NULL;
+    put fn_node = HT::Get(ctx.Ctx::Global::FN_MAP, fn_name);
+    jump error_fn_not_defined ~ fn_node == Mem::NULL;
 
     put    param_count = Dyn::Size(   node.Ast::FnCall::PARAMS);
     put fn_param_count = Dyn::Size(fn_node.Ast::FnDef::PARAMS );
@@ -54,8 +54,8 @@ fn Ast::FnCall::Validate(node, ctx)
 
     // validate parameter count in relation to calling target fn.
     jump error_param_count_mismatch ~ 
-    	(param_count != fn_param_count) &
-    	Bool::Not(fn_node.Ast::FnDef::WEAK);
+        (param_count != fn_param_count) &
+        Bool::Not(fn_node.Ast::FnDef::WEAK);
 
     jump pass;
 
@@ -68,18 +68,18 @@ lab error_too_many_params;
     );
 
 lab error_param_count_mismatch;
-	Error::LexError(
-		info,
-		"Call to function `%s` with %d parameters, but function takes %d parameters",
-		[fn_name, param_count, fn_param_count],
-	);
+    Error::LexError(
+        info,
+        "Call to function `%s` with %d parameters, but function takes %d parameters",
+        [fn_name, param_count, fn_param_count],
+    );
 
 lab error_fn_not_defined;
-	Error::LexError(
-		info,
-		"Call to function `%s`, but no such function is defined",
-		[fn_name],
-	);
+    Error::LexError(
+        info,
+        "Call to function `%s`, but no such function is defined",
+        [fn_name],
+    );
 
 lab pass;
 }
@@ -91,7 +91,7 @@ fn Ast::FnCall::Load(node, ctx)
     put params = node.Ast::FnCall::PARAMS;
     put param_count = Dyn::Size(params);
 
-	Ast::FnCall::Validate(node, ctx);
+    Ast::FnCall::Validate(node, ctx);
 
     // push call results
     put i = 0;

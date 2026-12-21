@@ -3,7 +3,7 @@ use "lib/bool.yap"
 
 seq Dyn::Config
 {
-	DEFAULT_CAPACITY = 0x10,
+    DEFAULT_CAPACITY = 0x10,
 }
 
 seq Dyn
@@ -26,23 +26,23 @@ fn Dyn::Ptr(list)
 
 fn Dyn::Create()
 {
-	put list = Chunk::New(Dyn);
-	put list.Dyn::SIZE      = 0;
-	put list.Dyn::CAPACITY  = Dyn::Config::DEFAULT_CAPACITY;
-	put list.Dyn::CONTAINER = Chunk::New(Dyn::Config::DEFAULT_CAPACITY);
-	return list;
+    put list = Chunk::New(Dyn);
+    put list.Dyn::SIZE      = 0;
+    put list.Dyn::CAPACITY  = Dyn::Config::DEFAULT_CAPACITY;
+    put list.Dyn::CONTAINER = Chunk::New(Dyn::Config::DEFAULT_CAPACITY);
+    return list;
 }
 
 fn Dyn::Copy(src)
 {
-	put ptr = Dyn::Ptr(src);
+    put ptr = Dyn::Ptr(src);
 
-	put dst = Dyn::Create();
-	put dst.Dyn::SIZE      = Dyn::Size(src);
-	put dst.Dyn::CAPACITY  = Chunk::Size(ptr);
-	put dst.Dyn::CONTAINER = Chunk::Copy(ptr);
+    put dst = Dyn::Create();
+    put dst.Dyn::SIZE      = Dyn::Size(src);
+    put dst.Dyn::CAPACITY  = Chunk::Size(ptr);
+    put dst.Dyn::CONTAINER = Chunk::Copy(ptr);
 
-	return dst;
+    return dst;
 }
 
 

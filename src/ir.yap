@@ -370,8 +370,8 @@ lab asm_shl;
     jump loop;
 
 lab asm_neg;
-	Enc::NEG(ctx, Enc::Regs::RAX);
-	jump loop;
+    Enc::NEG(ctx, Enc::Regs::RAX);
+    jump loop;
 
 lab asm_load_param;
     put passing_reg  = passing_regs.arg;

@@ -215,8 +215,8 @@ fn Section::PatchMainTable(ctx, stuff)
 
 fn Section::Void(stuff)
 {
-	   HT::Void(stuff.Section::Stuff::STR_TAB_MAP);
-	Chunk::Void(stuff);
+       HT::Void(stuff.Section::Stuff::STR_TAB_MAP);
+    Chunk::Void(stuff);
 }
 
 
@@ -233,6 +233,6 @@ fn Section::Gen(ctx)
     Section::GenSectHdrs   (ctx, stuff);
     Section::PatchMainTable(ctx, stuff);
     
-	Section::Void(stuff);
+    Section::Void(stuff);
 }
 

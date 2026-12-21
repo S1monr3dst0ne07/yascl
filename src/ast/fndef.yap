@@ -31,10 +31,10 @@ fn Ast::FnDef::Parse(stream)
     put node.Ast::FnDef::WEAK = Bool::FALSE;
     
     Lex::Expect(stream, Config::FN());
-	jump no_weak ~ Lex::TestNeg(stream, Config::WEAK(), Lex::Kind::IDEN);
-    	put node.Ast::FnDef::WEAK = Bool::TRUE;
-		Lex::Expect(stream, Config::WEAK());
-	lab no_weak;
+    jump no_weak ~ Lex::TestNeg(stream, Config::WEAK(), Lex::Kind::IDEN);
+        put node.Ast::FnDef::WEAK = Bool::TRUE;
+        Lex::Expect(stream, Config::WEAK());
+    lab no_weak;
 
     put node.Ast::FnDef::INFO = Lex::Info(stream);
     put node.Ast::FnDef::NAME = Str::Copy(Lex::PopCheck(stream, Lex::Kind::IDEN));
@@ -72,16 +72,16 @@ lab param_count_warning;
 
 fn Ast::FnDef::Resolve(node, ctx)
 {
-	put fn_map  = ctx.Ctx::Global::FN_MAP;
-	put fn_name = node.Ast::FnDef::NAME;
+    put fn_map  = ctx.Ctx::Global::FN_MAP;
+    put fn_name = node.Ast::FnDef::NAME;
 
     // check if function has already been defined
-	jump error_fn_already_defined ~ HT::Has(
-		fn_map, fn_name,
-	);
+    jump error_fn_already_defined ~ HT::Has(
+        fn_map, fn_name,
+    );
 
-	// add function into global map
-	HT::Set(fn_map, fn_name, node);
+    // add function into global map
+    HT::Set(fn_map, fn_name, node);
 
     // sub-resolve function body 
     Ast::Block::Resolve(
@@ -91,16 +91,16 @@ fn Ast::FnDef::Resolve(node, ctx)
     jump done;
 
 lab error_fn_already_defined;
-	put fn_old = HT::Get(fn_map, fn_name);
-	put info_old = fn_old.Ast::FnDef::INFO;
+    put fn_old = HT::Get(fn_map, fn_name);
+    put info_old = fn_old.Ast::FnDef::INFO;
     Error::LexError(
         node.Ast::FnDef::INFO,
         "Function `%s` has already been defined
         Original definition in `%s` at line %d\n",
         [
-        	node.Ast::FnDef::NAME, 
-        	info_old.Lex::Info::PATH, 
-        	info_old.Lex::Info::LINENO,
+            node.Ast::FnDef::NAME, 
+            info_old.Lex::Info::PATH, 
+            info_old.Lex::Info::LINENO,
         ],
     );
 

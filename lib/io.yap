@@ -33,13 +33,13 @@ fn IO::Error(str)
 
 fn IO::ExitStatus(msg, code)
 {
-	IO::Error(msg);
-	syscall(SYSCALL::EXIT, code);
+    IO::Error(msg);
+    syscall(SYSCALL::EXIT, code);
 }
 
 fn IO::Exit(msg)
 {
-	IO::ExitStatus(msg, 1);
+    IO::ExitStatus(msg, 1);
 }
 
 

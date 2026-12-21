@@ -1,8 +1,15 @@
 
 use "lib/debug.yap"
 
+
+fn weak test(a, b, c)
+{
+}
+
+
 fn main()
 {
-	put a = #12.003;
-	print("%f\n", [a]);
+    test(1, 2);
 }
+
+

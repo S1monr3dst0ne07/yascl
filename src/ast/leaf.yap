@@ -64,10 +64,10 @@ fn Ast::Leaf::Parse(stream)
     jump meta;
 
 lab minus;
-	put leaf = Ast::Leaf::Parse(stream);
-	return Ast::Leaf::Local::MakeLeaf(
-		leaf, Ast::Leaf::Kind::MINUS, info
-	);
+    put leaf = Ast::Leaf::Parse(stream);
+    return Ast::Leaf::Local::MakeLeaf(
+        leaf, Ast::Leaf::Kind::MINUS, info
+    );
 
 lab sub_expr;
     put expr = Ast::Expr::Parse(stream);
@@ -119,17 +119,17 @@ lab call;
     );
 
 lab float_lit;
-	put sign = (content.1) == '-';
+    put sign = (content.1) == '-';
 
-	put real = Str::ToInt(Lex::Pop(stream));
-	Lex::Expect(stream, ".");
-	put frac_str = Lex::Pop  (stream);
+    put real = Str::ToInt(Lex::Pop(stream));
+    Lex::Expect(stream, ".");
+    put frac_str = Lex::Pop  (stream);
 
-	put frac_len = Str::Len  (frac_str);
-	put frac     = Str::ToInt(frac_str);
-	put number   = Utils::FloatEncode(real, frac, frac_len, sign);
+    put frac_len = Str::Len  (frac_str);
+    put frac     = Str::ToInt(frac_str);
+    put number   = Utils::FloatEncode(real, frac, frac_len, sign);
 
-	jump make_number_node;
+    jump make_number_node;
 
 lab hex_lit;
     put number = Str::ToIntBase(content : 2, 16);
@@ -201,8 +201,8 @@ fn Ast::Leaf::Resolve(node, ctx)
         jump done;
 
     lab minus;
-		Ast::Leaf::Resolve(value, ctx);
-		jump done;
+        Ast::Leaf::Resolve(value, ctx);
+        jump done;
 
     lab subexpr;
         Ast::Expr::Resolve(value, ctx);
@@ -240,9 +240,9 @@ fn Ast::Leaf::Load(node, ctx)
     jump done;
 
 lab load_minus;
-	Ast::Leaf::Load(value, ctx);
-	IR::Emit(ctx, IR::Op::NEG, value);
-	jump done;
+    Ast::Leaf::Load(value, ctx);
+    IR::Emit(ctx, IR::Op::NEG, value);
+    jump done;
 
 lab load_char;   
 lab load_number;
