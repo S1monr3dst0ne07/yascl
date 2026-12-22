@@ -96,6 +96,9 @@ fn main(argc, argv)
     print("Compilation successful\n");
     Ctx::Output(ctx, opt.Options::OUTPUT);
 
+    // this is the appropriate place to call this
+    //Utils::DumpIR(ctx, "ir.json");
+
     //Ast::Prog::Void(root);
     Ctx::VoidGlobal(ctx);
     Chunk::Void(opt.Options::SOURCE);
