@@ -120,33 +120,3 @@ lab zero;
     return 0;
 }
 
-
-fn Utils::JsonDumpIR(ctx, path)
-{
-    put fd = FS::Sys::Open(path,
-        FS::Mode::WRONLY |
-        FS::Mode::CREATE |
-        FS::Mode::TRUNC,
-        // wow, lookie! it writes the permissions correctly
-        (FS::Permissions::READ_WRITE << 0) |
-        (FS::Permissions::READ_WRITE << 3) |
-        (FS::Permissions::READ_WRITE << 6)
-    );
-
-	// stupid json spec doesn't allow
-	// trailing commas! WHY????
-	fprint(fd, "[null");
-
-	put iter = ctx.Ctx::Global::IR_ROOT;
-lab loop;
-	fprint(fd, ",\n\t{\"ptr\": %d,\t\"opcode\": %d,\t\"arg\": %d\t}", [
-		iter, iter.IR::Node::OPCODE, iter.IR::Node::ARG,
-	]);
-
-	put iter = iter.IR::Node::NEXT;
-jump loop ~ iter;
-
-	fprint(fd, "\n]");
-}
-
-
