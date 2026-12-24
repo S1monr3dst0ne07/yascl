@@ -7,8 +7,6 @@
 		- maybe not
 
     - optimization
-    - dump IR into file
-
     - model for functions that don't return anything?
 
 
