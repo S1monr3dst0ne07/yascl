@@ -9,6 +9,7 @@
     - optimization
     - model for functions that don't return anything?
 
+	- fix root compilation file not in path_pool
 
 	(- compile-time strings constants)
 
