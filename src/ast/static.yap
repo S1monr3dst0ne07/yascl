@@ -5,7 +5,7 @@ use "lib/ht.yap"
 
 seq Ast::Static
 {
-    WORDS, // Int
+    WORDS, // Ast::Expr (comptime evaluated)
     EXPR,  // Ast::Expr
 }
 
@@ -26,7 +26,7 @@ fn Ast::Static::Parse(stream)
 fn Ast::Static::Resolve(node, ctx)
 {
     Ast::Expr::Resolve(node.Ast::Static::WORDS, ctx);
-    Ast::Expr::Resolve(node.Ast::Static::EXPR, ctx);
+    Ast::Expr::Resolve(node.Ast::Static::EXPR , ctx);
 }
 
 

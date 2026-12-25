@@ -8,6 +8,7 @@ use "src/ast/return.yap"
 use "src/ast/lab.yap"
 use "src/ast/jump.yap"
 use "src/ast/static.yap"
+use "src/ast/auto.yap"
 use "src/ast/inplace.yap"
 
 seq Ast::Block
@@ -28,6 +29,7 @@ seq Ast::Block::Kind
     LAB,
     JUMP,
     STATIC,
+    AUTO,
     INPLACE,
 }
 
@@ -50,6 +52,7 @@ fn Ast::Block::ParseNode(stream)
     jump kind_lab    ~ Str::Cmp(prefix, Config::LAB   ());
     jump kind_jump   ~ Str::Cmp(prefix, Config::JUMP  ());
     jump kind_static ~ Str::Cmp(prefix, Config::STATIC());
+    jump kind_auto   ~ Str::Cmp(prefix, Config::AUTO  ());
     jump kind_inplace;
 
 
@@ -76,6 +79,11 @@ fn Ast::Block::ParseNode(stream)
     lab kind_static; return Ast::Block::Local::MakeNode(
         Ast::Static::Parse(stream), 
         Ast::Block::Kind::STATIC
+    );
+
+    lab kind_auto; return Ast::Block::Local::MakeNode(
+        Ast::Auto::Parse(stream), 
+        Ast::Block::Kind::AUTO
     );
 
     lab kind_inplace; return Ast::Block::Local::MakeNode(
@@ -135,13 +143,15 @@ fn Ast::Block::ResolveNode(node, ctx)
     jump kind_jump    ~ kind == Ast::Block::Kind::JUMP;
     jump kind_static  ~ kind == Ast::Block::Kind::STATIC;
     jump kind_inplace ~ kind == Ast::Block::Kind::INPLACE;
+    jump kind_auto    ~ kind == Ast::Block::Kind::AUTO;
     jump done;
     
-    lab kind_put;     Ast::Put::Resolve(subnode, ctx);     jump done;
-    lab kind_return;  Ast::Return::Resolve(subnode, ctx);  jump done;
-    lab kind_jump;    Ast::Jump::Resolve(subnode, ctx);    jump done;
-    lab kind_static;  Ast::Static::Resolve(subnode, ctx);  jump done;
+    lab kind_put    ;     Ast::Put::Resolve(subnode, ctx); jump done;
+    lab kind_return ;  Ast::Return::Resolve(subnode, ctx); jump done;
+    lab kind_jump   ;    Ast::Jump::Resolve(subnode, ctx); jump done;
+    lab kind_static ;  Ast::Static::Resolve(subnode, ctx); jump done;
     lab kind_inplace; Ast::Inplace::Resolve(subnode, ctx); jump done;
+    lab kind_auto   ;    Ast::Auto::Resolve(subnode, ctx); jump done;
     
     lab done;
 }
@@ -175,14 +185,16 @@ fn Ast::Block::CompileNode(node, ctx)
     jump kind_lab     ~ kind == Ast::Block::Kind::LAB;
     jump kind_static  ~ kind == Ast::Block::Kind::STATIC;
     jump kind_inplace ~ kind == Ast::Block::Kind::INPLACE;
+    jump kind_auto    ~ kind == Ast::Block::Kind::AUTO;
     jump done;
     
-    lab kind_put;     Ast::Put::Compile(subnode, ctx);     jump done;
-    lab kind_return;  Ast::Return::Compile(subnode, ctx);  jump done;
-    lab kind_jump;    Ast::Jump::Compile(subnode, ctx);    jump done;
-    lab kind_lab;     Ast::Lab::Compile(subnode, ctx);     jump done;
-    lab kind_static;  Ast::Static::Compile(subnode, ctx);  jump done;
+    lab kind_put    ;     Ast::Put::Compile(subnode, ctx); jump done;
+    lab kind_return ;  Ast::Return::Compile(subnode, ctx); jump done;
+    lab kind_jump   ;    Ast::Jump::Compile(subnode, ctx); jump done;
+    lab kind_lab    ;     Ast::Lab::Compile(subnode, ctx); jump done;
+    lab kind_static ;  Ast::Static::Compile(subnode, ctx); jump done;
     lab kind_inplace; Ast::Inplace::Compile(subnode, ctx); jump done;
+    lab kind_auto   ;    Ast::Auto::Compile(subnode, ctx); jump done;
     
     lab done;
 }
@@ -214,10 +226,12 @@ fn Ast::Block::CollectNode(node, ctx)
 
     jump kind_put     ~ kind == Ast::Block::Kind::PUT;
     jump kind_static  ~ kind == Ast::Block::Kind::STATIC;
+    jump kind_auto    ~ kind == Ast::Block::Kind::AUTO;
     jump done;
     
-    lab kind_put;     Ast::Put::Collect(subnode, ctx);     jump done;
-    lab kind_static;  Ast::Static::Collect(subnode, ctx);  jump done;
+    lab kind_put   ;    Ast::Put::Collect(subnode, ctx); jump done;
+    lab kind_static; Ast::Static::Collect(subnode, ctx); jump done;
+    lab kind_auto  ;   Ast::Auto::Collect(subnode, ctx); jump done;
     
     lab done;
 }
@@ -253,14 +267,16 @@ fn Ast::Block::VoidNode(node)
     jump kind_lab     ~ kind == Ast::Block::Kind::LAB;
     jump kind_static  ~ kind == Ast::Block::Kind::STATIC;
     jump kind_inplace ~ kind == Ast::Block::Kind::INPLACE;
+    jump kind_auto    ~ kind == Ast::Block::Kind::AUTO;
     jump done;
     
-    lab kind_put;     Ast::Put::Void    (subnode); jump done;
-    lab kind_return;  Ast::Return::Void (subnode); jump done;
-    lab kind_jump;    Ast::Jump::Void   (subnode); jump done;
-    lab kind_lab;     Ast::Lab::Void    (subnode); jump done;
-    lab kind_static;  Ast::Static::Void (subnode); jump done;
+    lab kind_put    ;     Ast::Put::Void(subnode); jump done;
+    lab kind_return ;  Ast::Return::Void(subnode); jump done;
+    lab kind_jump   ;    Ast::Jump::Void(subnode); jump done;
+    lab kind_lab    ;     Ast::Lab::Void(subnode); jump done;
+    lab kind_static ;  Ast::Static::Void(subnode); jump done;
     lab kind_inplace; Ast::Inplace::Void(subnode); jump done;
+    lab kind_auto   ;    Ast::Auto::Void(subnode); jump done;
     
     lab done;
 }

@@ -60,6 +60,7 @@ seq IR::Op
 
     INDIRECT_STORE, // mov [rax], rbx
     OFFSET_STORE,   // mov [rbx + arg], rax
+    TRANSIENT,      // sub rsp, rax*8; mov rax, rsp
 
     SYSCALL,
 }
@@ -245,6 +246,7 @@ lab loop;
     jump asm_load_static    ~ opcode == IR::Op::LOAD_STATIC;
     jump asm_indirect_store ~ opcode == IR::Op::INDIRECT_STORE;
     jump asm_offset_store   ~ opcode == IR::Op::OFFSET_STORE;
+    jump asm_transient      ~ opcode == IR::Op::TRANSIENT;
     jump asm_call           ~ opcode == IR::Op::CALL;
     jump asm_jmp            ~ opcode == IR::Op::JMP;
     jump asm_jnz            ~ opcode == IR::Op::JNZ;
@@ -391,6 +393,14 @@ lab asm_offset_store;
     Enc::MOV_RM64_R64(ctx, Enc::Regs::RBX, Enc::Regs::RAX, Enc::Mode::DISP32);
     Enc::Disp32(ctx, arg);
     jump loop;
+lab asm_transient;
+    Enc::LEA_R64_RM64(ctx, Enc::Regs::RAX, Enc::Regs::RSP, Enc::Mode::INDIR);
+    Enc::SIB         (ctx, 0b11, Enc::Regs::RAX, Enc::Regs::RBP); // switch disp32
+    Enc::Disp32      (ctx, 0);
+
+	Enc::ARITH_RM64_R64_NORMAL(ctx, Enc::ARITH::SUB, Enc::Regs::RSP, Enc::Regs::RAX);
+	Enc::MOV_RM64_R64         (ctx, Enc::Regs::RAX, Enc::Regs::RSP, Enc::Mode::NORMAL);
+	jump loop;
 
 lab asm_syscall;
     Enc::SYSCALL(ctx);
