@@ -1,5 +1,8 @@
 
 # YASCL (Yet Another Systems Compiler Language)
+<p align=center>
+    <img src="https://raw.githubusercontent.com/yaplo/assets/refs/heads/main/rascl-ferret.png" alt="RASCL" width="200"/>
+</p>
 
 Yascl is a low-level, untyped, 64-bit programming language.
 It is currently **working in progress** and hence subject to change.
