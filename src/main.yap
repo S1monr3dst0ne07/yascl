@@ -83,10 +83,6 @@ fn main(argc, argv)
     put opt = cmdline(argc, argv);
     put ctx = Ctx::MakeGlobal();
 
-    // hotpatch, add root path to path_pool
-    put path = opt.Options::SOURCE;
-    HT::Set(ctx.Ctx::Global::PATHS, path, Str::Copy(path));
-
     put root = Ast::Prog::File(opt.Options::SOURCE, ctx);
     Ast::Prog::Resolve(root, ctx);
     

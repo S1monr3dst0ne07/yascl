@@ -46,17 +46,13 @@ fn Ast::Prog::Parse(stream, ctx)
 
     lab use;
         Lex::Expect(stream, Config::USE());
-        put path_token = Lex::PopCheck(stream, Lex::Kind::DOUBLE_QUOTE);
-        
-        put path_pool = ctx.Ctx::Global::PATHS;
-        jump loop ~ HT::Has(path_pool, path_token);
+        put path = Lex::PopCheck(stream, Lex::Kind::DOUBLE_QUOTE);
 
-        put path = Str::Copy(path_token);
-        print("using: %s\n", [path]);
-
-        HT::Set(path_pool, path, path);
+        jump loop ~ HT::Has(ctx.Ctx::Global::PATHS, path);
         put subprog = Ast::Prog::File(path, ctx);
         Dyn::Merge(fns, subprog.Ast::Prog::FNS);
+
+        print("using: %s\n", [path]);
 
         // functions are taken by self.
         Dyn::Void(subprog.Ast::Prog::FNS);
@@ -101,8 +97,14 @@ lab good;
     jump not_readable ~ (mode & (1 << 8)) == 0;
 }
 
-fn Ast::Prog::File(path, ctx)
+fn Ast::Prog::File(path_immu, ctx)
+	// source path is assumed to be immutable,
+	// and is the responsability of the caller.
 {
+	put path = Str::Copy(path_immu);
+
+    // register and check file path
+    HT::Set(ctx.Ctx::Global::PATHS, path, path);
     Ast::Prog::CheckFile(path);
 
     put stream = Lex::Tokenize(path);
