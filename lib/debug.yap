@@ -5,6 +5,7 @@
 
 use "lib/str.yap"
 use "lib/io.yap"
+use "lib/dyn.yap"
 
 fn weak fprint(fd, pattern, args)
 {
@@ -132,3 +133,29 @@ fn dump_buffer(path, buffer, length)
     FS::Sys::Close(fd);
 }
 
+fn print_dyn(d)
+{
+    put size = Dyn::Size(d);
+    put ptr  = Dyn::Ptr(d);
+
+    print("Dyn[%d]@%d ", [size, ptr]);
+    print_arr(ptr, size);
+
+    print("\n");
+}
+
+fn print_arr(ptr, size)
+{
+    put loop_i    = 0;
+    put loop_size = size;
+    lab loop;
+        jump loop_end ~ loop_i == loop_size;
+
+        put element = ptr.loop_i;
+        print("%d ", [element]);
+
+        put loop_i = loop_i + 1;
+
+        jump loop;
+    lab loop_end;
+}
